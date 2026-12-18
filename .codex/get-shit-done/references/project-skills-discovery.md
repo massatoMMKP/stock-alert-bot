@@ -7,7 +7,7 @@ Before execution, check for project-defined skills and apply their rules.
 2. List available skills (subdirectories).
 3. Read `SKILL.md` for each skill (lightweight index, typically ~130 lines).
 4. Load specific `rules/*.md` files only as needed during the current task.
-5. 
+5.
 
 **Application** — how to apply the loaded rules depends on the calling agent:
 - Planners account for project skill patterns and conventions in the plan.
