@@ -1,0 +1,104 @@
+# Stock Alert Bot
+
+## What This Is
+
+Stock Alert Bot is a personal, open-source command-line application written in plain Ruby. It reads a YAML list of financial assets, obtains current prices from BRAPI, evaluates configured targets, and sends alerts through Telegram.
+
+The project is also a practical software-engineering learning environment. Development prioritizes clear architecture, automated tests, incremental delivery, maintainability, resilience, and understanding the reasoning behind each change.
+
+## Core Value
+
+Reliably notify the user when a configured asset target is reached, without coupling business rules to external providers.
+
+## Requirements
+
+### Validated
+
+- ✓ Load multiple monitored assets from YAML configuration — existing
+- ✓ Represent stocks and calculate percentage appreciation in the domain layer — existing
+- ✓ Evaluate percentage targets and isolated absolute-price targets in the domain — existing
+- ✓ Coordinate one stock check through `CheckStockTarget` using injected collaborators — existing
+- ✓ Obtain market prices through the `MarketDataService`/`MarketDataProvider` boundary and BRAPI adapter — existing
+- ✓ Send formatted alerts through the `NotificationService`/`NotificationProvider` boundary and Telegram adapter — existing
+- ✓ Keep credentials outside source control and read them from environment variables — existing runtime behavior
+- ✓ Run the current automated suite with 17 examples and no failures — verified before GSD initialization
+- ✓ Keep the `BrapiProvider` specification free of duplicated default HTTP response setup while preserving request and error behavior — validated in Phase 1: BRAPI Spec Baseline
+
+### Active
+
+- [ ] Extract multi-stock orchestration from `bin/bot` into a testable `MonitorStocks` use case
+- [ ] Isolate operational failure per asset so one failed lookup does not stop remaining checks
+- [ ] Normalize BRAPI transport, HTTP, schema, and parsing failures behind provider-independent market-data errors
+- [ ] Integrate absolute-price targets through YAML configuration and `CheckStockTarget`, with defined behavior when both target types exist
+- [ ] Validate configuration and domain inputs with clear errors
+- [ ] Run monitoring periodically at a configurable interval while respecting provider limits
+- [ ] Prevent repeated notifications for a target already reported, including a defined restart policy
+- [ ] Add sufficient observability for unattended operation without exposing credentials
+- [ ] Establish repository delivery basics: ignore policy, setup documentation, CI, security checks, license, and first release guidance
+
+### Out of Scope
+
+- Automatic stock purchases, sales, brokerage access, or any financial transaction — the application only monitors and notifies
+- Rails or another application framework — plain Ruby is an explicit learning and simplicity constraint
+- A database in the initial implementation — persistence should be introduced only after the duplicate-alert policy requires it
+- Additional notification or market-data providers without a concrete requirement — avoid speculative integrations
+- Large architectural rewrites or abstractions without demonstrated need — preserve KISS and YAGNI
+
+## Context
+
+- The repository is a brownfield Ruby 3.4.1 project using RSpec 3.13.2, Bundler 2.6.6, and standard-library `Net::HTTP`, `JSON`, and `YAML`.
+- `bin/bot` is the current composition root and performs a single synchronous pass over configured stocks before exiting.
+- The architecture separates domain, use-case, and infrastructure concerns and uses dependency injection plus provider contracts for external services.
+- BRAPI and Telegram integrations are operational and covered by unit tests with injected HTTP doubles.
+- The domain already contains an absolute-price target method, but the live configuration and use-case path only exercise percentage targets.
+- A failure in BRAPI, Telegram, YAML parsing, or configuration currently escapes the stock loop and stops later assets.
+- The application has no persisted notification state, scheduling, structured logging, CI configuration, tracked README, tracked `.gitignore`, or pinned Ruby version.
+- GSD replaces Linear as the source of truth for project planning. Work is represented by requirements, roadmap phases, phase plans, state, and verification artifacts under `.planning/`.
+- Phase 1 completed the behavior-preserving `BrapiProvider` spec refactor; the next active phase defines target semantics and input validation.
+
+## Constraints
+
+- **Technology**: Use plain Ruby and prefer the standard library — frameworks and dependencies require a concrete technical justification and prior approval.
+- **Architecture**: Domain rules must not depend on BRAPI, Telegram, HTTP, YAML, or provider implementations — external details remain behind injected boundaries.
+- **Development method**: Use incremental TDD/BDD with explicit RED, GREEN, and REFACTOR checkpoints — do not implement several stages at once.
+- **Scope**: Work only within the active GSD phase or plan — unrelated functionality requires discussion before inclusion.
+- **Collaboration**: Explain the problem, trade-offs, expected behavior, changed files, and real command results — the project is educational as well as functional.
+- **Approval**: Obtain explicit authorization before commits, pushes, merges, material architectural changes, or external mutations.
+- **Git**: Use task-specific branches and English Conventional Commit messages after approval — `main` remains stable.
+- **Security**: Never store or expose BRAPI or Telegram credentials in code, planning artifacts, logs, tests, or Git history.
+- **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready.
+- **Simplicity**: Apply Clean Code, SOLID, DRY, KISS, and YAGNI pragmatically — abstractions must solve an observed problem.
+
+## Key Decisions
+
+| Decision | Rationale | Outcome |
+|----------|-----------|---------|
+| Replace Linear with repository-local GSD planning | Keep requirements, phases, plans, progress, and verification close to the code and available to Codex | — Pending |
+| Keep Ruby framework-free | Preserve simplicity, transparency, and the project's educational goals | ✓ Good |
+| Use dependency-injected provider boundaries | Allow BRAPI and Telegram implementations to change without leaking into business rules | ✓ Good |
+| Treat the actual repository as authoritative over historical documentation | Prevent planning against features or files that do not exist | ✓ Good |
+| Start with the `BrapiProvider` spec refactor | Resume from the documented next task while avoiding unrelated behavior changes | ✓ Good — completed in Phase 1 |
+| Require approval before Git history or external changes | Preserve developer control and the project's incremental learning checkpoints | — Pending |
+| Include the complete unattended-monitoring backlog in the first GSD milestone | Deliver a coherent path from the baseline refactor through safe periodic execution | — Pending |
+| Require exactly one target type per stock | Avoid ambiguous OR/AND behavior and create a stable identity for alerts | — Pending |
+| Re-arm an alert only after a below-target observation | Prevent repeated notifications while allowing a later genuine threshold crossing to notify again | — Pending |
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition**:
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone**:
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
+---
+*Last updated: 2026-12-18 after Phase 1 completion*
