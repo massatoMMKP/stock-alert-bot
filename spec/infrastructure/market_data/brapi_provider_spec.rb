@@ -30,6 +30,12 @@ RSpec.describe BrapiProvider do
   end
 
   describe "#price_for" do
+    before do
+      allow(http_client)
+        .to receive(:get_response)
+        .and_return(response)
+    end
+
     context "when the API returns a valid stock price" do
       it "returns the current price" do
         expect(http_client)
@@ -63,10 +69,6 @@ RSpec.describe BrapiProvider do
       end
 
       it "raises an API error" do
-        allow(http_client)
-          .to receive(:get_response)
-          .and_return(response)
-
         expect {
           provider.price_for("WEGE3")
         }.to raise_error(
@@ -86,10 +88,6 @@ RSpec.describe BrapiProvider do
       end
 
       it "raises a stock not found error" do
-        allow(http_client)
-          .to receive(:get_response)
-          .and_return(response)
-
         expect {
           provider.price_for("INVALID")
         }.to raise_error(
