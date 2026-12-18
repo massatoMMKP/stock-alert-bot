@@ -134,7 +134,7 @@ Preserve both target error blocks' `expect { ... }.to raise_error(ErrorClass, "e
 
 ### HTTP isolation
 
-**Source:** `spec/infrastructure/notifications/telegram_provider_spec.rb`, lines 14 and 27-36  
+**Source:** `spec/infrastructure/notifications/telegram_provider_spec.rb`, lines 14 and 27-36
 **Apply to:** `spec/infrastructure/market_data/brapi_provider_spec.rb`
 
 Provider specs inject a plain HTTP double and stub or expect only that double. No test in this phase may issue a live request.
@@ -150,14 +150,14 @@ Use `allow(...).to receive` for shared response arrangement. Retain `expect(...)
 
 ### Context-local lazy overrides
 
-**Source:** `spec/infrastructure/notifications/telegram_provider_spec.rb`, lines 42-45, 61-67, and 84-90  
+**Source:** `spec/infrastructure/notifications/telegram_provider_spec.rb`, lines 42-45, 61-67, and 84-90
 **Apply to:** the HTTP-error and no-stock-data contexts in the target
 
 Keep response variants in local `let(:response)` blocks. The shared `before` refers to `response`, allowing the closest context definition to supply the value without conditionals or helper methods.
 
 ### Formatting
 
-**Source:** all three infrastructure analogs  
+**Source:** all three infrastructure analogs
 **Apply to:** the only inserted `before` block
 
 Use two-space indentation and one chained RSpec call per line. Preserve existing context order, example names, blank lines, doubles, assertions, and imports.
@@ -179,7 +179,6 @@ None. The notification provider spec is a direct provider-test analogue, and the
 
 ## Metadata
 
-**Analog search scope:** `spec/infrastructure/market_data/`, `spec/infrastructure/notifications/`, `.planning/codebase/`  
-**Files read:** target spec, 3 infrastructure spec analogs, testing conventions, coding conventions  
+**Analog search scope:** `spec/infrastructure/market_data/`, `spec/infrastructure/notifications/`, `.planning/codebase/`
+**Files read:** target spec, 3 infrastructure spec analogs, testing conventions, coding conventions
 **Pattern extraction date:** 2026-12-18
-
