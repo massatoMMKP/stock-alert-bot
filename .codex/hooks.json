@@ -1,0 +1,12 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"/Users/massato/.local/share/node-v22.24.0-darwin-x64/bin/node\" \"/Users/massato/stock-alert-bot/.codex/hooks/gsd-check-update.js\""
+        }
+      ]
+    }
+  ]
+}
