@@ -20,7 +20,7 @@ key-files:
   modified:
     - lib/infrastructure/market_data/market_data_errors.rb
 key-decisions:
-  - "Keep StockNotFoundError temporarily for the unmigrated BRAPI adapter; replace it in 03-02."
+  - "Keep StockNotFoundError temporarily for the unmigrated BRAPI adapter; remove it in 03-02."
 patterns-established:
   - "Configure timeouts and disable internal retries on each fresh Net::HTTP connection."
 requirements-completed: [INTG-01, INTG-02, INTG-03]
@@ -52,7 +52,7 @@ completed: 2026-12-28
 
 ## Decisions Made
 
-`StockNotFoundError` remains a temporary legacy class because the existing BRAPI adapter still raises it with a custom message. Plan 03-02 migrates that adapter to `UnknownTickerError`.
+`StockNotFoundError` was a temporary legacy class because the existing BRAPI adapter still raised it with a custom message. Plan 03-02 migrated that adapter to `UnknownTickerError` and removed the legacy class.
 
 ## Deviations from Plan
 

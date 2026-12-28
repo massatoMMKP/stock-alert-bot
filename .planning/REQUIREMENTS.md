@@ -26,8 +26,8 @@ Requirements for the first GSD milestone: a reliable, unattended, periodically e
 - [x] **INTG-01**: Every market-data provider translates transport failures, timeouts, HTTP failures, invalid responses, and unknown tickers into a shared provider-independent error contract, so changing providers does not require changes to application use cases.
 - [x] **INTG-02**: Operator receives stable notification errors for Telegram HTTP failures, rejected messages, invalid responses, and transport failures without exposing credentials.
 - [x] **INTG-03**: External HTTP calls use finite, explicitly configured connection and response timeouts.
-- [ ] **INTG-04**: Transient quote retries, when enabled, are capped and limited to explicitly safe failures without layered or indefinite retry behavior.
-- [ ] **INTG-05**: Ambiguous Telegram delivery failures are not automatically retried in a way that can silently duplicate messages.
+- [x] **INTG-04**: Transient quote retries, when enabled, are capped and limited to explicitly safe failures without layered or indefinite retry behavior.
+- [x] **INTG-05**: Ambiguous Telegram delivery failures are not automatically retried in a way that can silently duplicate messages.
 
 ### Multi-Stock Monitoring
 
@@ -123,8 +123,8 @@ Every v1 requirement is mapped to exactly one roadmap phase.
 | INTG-01 | Phase 3 | Complete |
 | INTG-02 | Phase 3 | Complete |
 | INTG-03 | Phase 3 | Complete |
-| INTG-04 | Phase 3 | Pending |
-| INTG-05 | Phase 3 | Pending |
+| INTG-04 | Phase 3 | Complete |
+| INTG-05 | Phase 3 | Complete |
 | MON-01 | Phase 4 | Pending |
 | MON-02 | Phase 4 | Pending |
 | MON-03 | Phase 4 | Pending |
