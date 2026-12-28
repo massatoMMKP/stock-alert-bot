@@ -31,12 +31,12 @@ Requirements for the first GSD milestone: a reliable, unattended, periodically e
 
 ### Multi-Stock Monitoring
 
-- [ ] **MON-01**: User can run one testable `MonitorStocks` workflow that checks every configured stock sequentially.
-- [ ] **MON-02**: A known operational failure for one stock does not prevent later stocks from being checked.
-- [ ] **MON-03**: Unexpected programming errors remain visible and stop the run instead of being swallowed by broad exception handling.
-- [ ] **MON-04**: Operator receives one explicit outcome per stock, including below target, alerted, already alerted, quote failed, and delivery failed.
-- [ ] **MON-05**: Operator receives a run summary with totals for checked, alerted, suppressed, below-target, and failed stocks.
-- [ ] **MON-06**: `bin/bot` remains a thin composition root and delegates collection orchestration to `MonitorStocks`.
+- [x] **MON-01**: User can run one testable `MonitorStocks` workflow that checks every configured stock sequentially.
+- [x] **MON-02**: A known operational failure for one stock does not prevent later stocks from being checked.
+- [x] **MON-03**: Unexpected programming errors remain visible and stop the run instead of being swallowed by broad exception handling.
+- [x] **MON-04**: Operator receives one explicit outcome per stock, including below target, alerted, already alerted, quote failed, and delivery failed.
+- [x] **MON-05**: Operator receives a run summary with totals for checked, alerted, suppressed, below-target, and failed stocks.
+- [x] **MON-06**: `bin/bot` remains a thin composition root and delegates collection orchestration to `MonitorStocks`.
 
 ### Operations and Delivery
 
@@ -125,12 +125,12 @@ Every v1 requirement is mapped to exactly one roadmap phase.
 | INTG-03 | Phase 3 | Complete |
 | INTG-04 | Phase 3 | Complete |
 | INTG-05 | Phase 3 | Complete |
-| MON-01 | Phase 4 | Pending |
-| MON-02 | Phase 4 | Pending |
-| MON-03 | Phase 4 | Pending |
-| MON-04 | Phase 4 | Pending |
-| MON-05 | Phase 4 | Pending |
-| MON-06 | Phase 4 | Pending |
+| MON-01 | Phase 4 | Complete |
+| MON-02 | Phase 4 | Complete |
+| MON-03 | Phase 4 | Complete |
+| MON-04 | Phase 4 | Complete |
+| MON-05 | Phase 4 | Complete |
+| MON-06 | Phase 4 | Complete |
 | OPS-01 | Phase 5 | Pending |
 | OPS-02 | Phase 5 | Pending |
 | OPS-03 | Phase 5 | Pending |
