@@ -68,16 +68,17 @@ RSpec.describe NotificationService do
       end
     end
 
-    it "propagates a second rejection without a third send" do
-      failure = NotificationRejectedError.new(retry_after: 2)
-      allow(provider).to receive(:send_message).and_invoke(
-        ->(*) { raise NotificationRejectedError.new(retry_after: 1) },
-        ->(*) { raise failure }
-      )
-      expect(sleeper).to receive(:sleep).with(1).once
+    [NotificationRejectedError.new(retry_after: 2), NotificationTimeoutError.new].each do |failure|
+      it "propagates second #{failure.class} without a third send" do
+        allow(provider).to receive(:send_message).and_invoke(
+          ->(*) { raise NotificationRejectedError.new(retry_after: 1) },
+          ->(*) { raise failure }
+        )
+        expect(sleeper).to receive(:sleep).with(1).once
 
-      expect { notification_service.notify(stock, 56.00) }.to raise_error(failure)
-      expect(provider).to have_received(:send_message).twice
+        expect { notification_service.notify(stock, 56.00) }.to raise_error(failure)
+        expect(provider).to have_received(:send_message).twice
+      end
     end
   end
 end

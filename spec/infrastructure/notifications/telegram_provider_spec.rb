@@ -78,13 +78,13 @@ RSpec.describe TelegramProvider do
     expect_safe_error(NotificationRejectedError)
   end
 
-  ["200", "429"].each do |status|
-    it "carries a structured pre-delivery rejection from HTTP #{status}" do
+  [["200", 3], ["429", 3], ["429", 0]].each do |status, delay|
+    it "carries a #{delay}-second structured rejection from HTTP #{status}" do
       allow(response).to receive(:code).and_return(status)
       allow(response).to receive(:body).and_return(
-        '{"ok":false,"error_code":429,"parameters":{"retry_after":3}}'
+        %({"ok":false,"error_code":429,"parameters":{"retry_after":#{delay}}})
       )
-      expect_safe_error(NotificationRejectedError, retry_after: 3)
+      expect_safe_error(NotificationRejectedError, retry_after: delay)
     end
   end
 

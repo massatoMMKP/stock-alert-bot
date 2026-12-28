@@ -41,5 +41,3 @@ class UnknownTickerError < MarketDataError
     super("Market data ticker was not found")
   end
 end
-
-class StockNotFoundError < MarketDataError; end
