@@ -71,6 +71,17 @@ RSpec.describe MonitorStocks do
     end
   end
 
+  it "uses a generic reason for an unrecognized error subclass" do
+    custom_error = Class.new(NotificationError)
+    checker = double("CheckStockTarget")
+    allow(checker).to receive(:call).and_raise(custom_error, "fake-chat-secret")
+
+    outcome = described_class.new(check_stock_target: checker).call([first_stock]).outcomes.first
+
+    expect(outcome.status).to eq(:delivery_failed)
+    expect(outcome.reason).to eq("Notification failed")
+  end
+
   [RuntimeError, NoMethodError].each do |error_class|
     it "propagates #{error_class} and stops later checks" do
       checker = double("CheckStockTarget")
@@ -91,15 +102,17 @@ RSpec.describe MonitorStocks do
     end.to raise_error(ArgumentError, /bogus/)
   end
 
-  it "does not classify a callback error as a stock failure" do
-    checker = double("CheckStockTarget")
-    expect(checker).to receive(:call).with(first_stock).and_return(:alerted)
-    expect(checker).not_to receive(:call).with(second_stock)
-    callback = ->(_outcome) { raise MarketDataError, "callback failed" }
+  [MarketDataError, NotificationError].each do |error_class|
+    it "does not classify a #{error_class} from the callback as a stock failure" do
+      checker = double("CheckStockTarget")
+      expect(checker).to receive(:call).with(first_stock).and_return(:alerted)
+      expect(checker).not_to receive(:call).with(second_stock)
+      callback = ->(_outcome) { raise error_class, "callback failed" }
 
-    expect do
-      described_class.new(check_stock_target: checker, on_outcome: callback)
-        .call([first_stock, second_stock])
-    end.to raise_error(MarketDataError, "callback failed")
+      expect do
+        described_class.new(check_stock_target: checker, on_outcome: callback)
+          .call([first_stock, second_stock])
+      end.to raise_error(error_class, "callback failed")
+    end
   end
 end
