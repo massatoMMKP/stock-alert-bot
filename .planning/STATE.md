@@ -5,7 +5,7 @@ milestone_name: milestone
 status: executing
 stopped_at: Phase 3 planned — ready to execute 03-01
 last_updated: "2026-12-28T13:20:34.353Z"
-last_activity: 2026-12-28 -- Phase 03 planning complete
+last_activity: 2026-12-28 -- Required a successful main pull before every task branch
 progress:
   total_phases: 7
   completed_phases: 2
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-17)
 Phase: 3
 Plan: Not started
 Status: Ready to execute
-Last activity: 2026-12-28 -- Phase 03 planning complete
+Last activity: 2026-12-28 -- Required a successful main pull before every task branch
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -83,6 +83,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 261228-kv0 | Package Phase 2 on a dedicated branch and reinforce delivery workflow | 2026-12-28 | 0ddf42d | [261228-kv0-package-phase-2-on-a-dedicated-branch-re](./quick/261228-kv0-package-phase-2-on-a-dedicated-branch-re/) |
+| 261228-q6p | Require pulling the latest main before starting a task or creating its branch | 2026-12-28 | 58f384a | [261228-q6p-require-pulling-the-latest-main-before-s](./quick/261228-q6p-require-pulling-the-latest-main-before-s/) |
 
 ## Deferred Items
 
