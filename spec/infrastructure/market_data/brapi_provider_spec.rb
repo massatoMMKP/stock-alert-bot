@@ -70,6 +70,18 @@ RSpec.describe BrapiProvider do
     end
   end
 
+  it "normalizes a malformed HTTP response without leaking the received line" do
+    allow(http_client).to receive(:get).and_raise(
+      Net::HTTPBadResponse, "fake-secret-token PETR4 raw-secret-body"
+    )
+
+    expect { provider.price_for("PETR4") }.to raise_error(MarketDataInvalidResponseError) do |error|
+      expect(error.message).to eq("Market data response was invalid")
+      expect(error.cause).to be_nil
+    end
+    expect(http_client).to have_received(:get).once
+  end
+
   it "exposes a numeric HTTP status without copying the response body" do
     allow(response).to receive(:code).and_return("401")
     allow(response).to receive(:body).and_return("raw-secret-body")

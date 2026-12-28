@@ -53,6 +53,19 @@ RSpec.describe TelegramProvider do
     end
   end
 
+  it "normalizes a malformed HTTP response without leaking the received line" do
+    allow(http_client).to receive(:post_form).and_raise(
+      Net::HTTPBadResponse, "fake-token 123456 raw-secret-body"
+    )
+
+    expect { provider.send_message("PETR4 atingiu R$ 56.00") }
+      .to raise_error(NotificationInvalidResponseError) do |error|
+        expect(error.message).to eq("Notification response was invalid")
+        expect(error.cause).to be_nil
+      end
+    expect(http_client).to have_received(:post_form).once
+  end
+
   it "reports a generic non-200 status without reading an arbitrary body" do
     allow(response).to receive(:code).and_return("500")
     allow(response).to receive(:body).and_return("raw-secret-body")
