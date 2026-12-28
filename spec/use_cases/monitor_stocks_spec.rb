@@ -115,4 +115,40 @@ RSpec.describe MonitorStocks do
       end.to raise_error(error_class, "callback failed")
     end
   end
+
+  it "reconciles all five outcomes in a completed report" do
+    stocks = %w[PETR4 VALE3 WEGE3 ITUB4 BBDC4].map do |ticker|
+      Stock.new(ticker: ticker, target_price: 40)
+    end
+    statuses = [:below_target, :alerted, :already_alerted]
+    published = []
+    checker = double("CheckStockTarget")
+    allow(checker).to receive(:call) do |stock|
+      index = stocks.index(stock)
+      raise MarketDataTimeoutError if index == 3
+      raise NotificationRejectedError if index == 4
+
+      statuses.fetch(index)
+    end
+
+    report = described_class.new(
+      check_stock_target: checker,
+      on_outcome: ->(outcome) { published << outcome }
+    ).call(stocks)
+
+    expect(report.outcomes.map(&:stock)).to eq(stocks)
+    expect(report.outcomes.map(&:status)).to eq(
+      [:below_target, :alerted, :already_alerted, :quote_failed, :delivery_failed]
+    )
+    expect(published).to eq(report.outcomes)
+    expect(report.checked).to eq(5)
+    expect(report.alerted).to eq(1)
+    expect(report.suppressed).to eq(1)
+    expect(report.below_target).to eq(1)
+    expect(report.failed).to eq(2)
+    expect(report.checked).to eq(
+      report.alerted + report.suppressed + report.below_target + report.failed
+    )
+    expect(report.outcomes).to be_frozen
+  end
 end
