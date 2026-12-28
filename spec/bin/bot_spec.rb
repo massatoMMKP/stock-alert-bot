@@ -3,6 +3,7 @@ require_relative "../../lib/infrastructure/stock_config"
 require_relative "../../lib/infrastructure/market_data/market_data_service"
 require_relative "../../lib/infrastructure/market_data/brapi_provider"
 require_relative "../../lib/use_cases/check_stock_target"
+require_relative "../../lib/use_cases/monitor_stocks"
 require_relative "../../lib/infrastructure/notifications/notification_service"
 require_relative "../../lib/infrastructure/notifications/telegram_provider"
 
@@ -30,6 +31,7 @@ RSpec.describe "bin/bot" do
     let(:brapi_provider_class) { class_double(BrapiProvider) }
     let(:market_data_service_class) { class_double(MarketDataService) }
     let(:use_case_class) { class_double(CheckStockTarget) }
+    let(:monitor_class) { class_double(MonitorStocks) }
 
     it "emits every entry error before processing retained stocks" do
       events = []
@@ -76,7 +78,21 @@ RSpec.describe "bin/bot" do
       allow(use_case_class).to receive(:new)
         .with(market_data: market_data, notifier: notifier)
         .and_return(use_case)
-      allow(use_case).to receive(:call) { |stock| events << [:processed, stock.ticker] }
+      monitor = double("MonitorStocks")
+      expect(monitor_class).to receive(:new)
+        .with(check_stock_target: use_case, on_outcome: kind_of(Proc)) do |arguments|
+          callback = arguments.fetch(:on_outcome)
+          allow(monitor).to receive(:call).with(result.stocks).once do
+            result.stocks.each do |stock|
+              callback.call(MonitorStocks::Outcome.new(stock: stock, status: :below_target))
+            end
+            MonitorStocks::Report.new(
+              checked: 2, alerted: 0, suppressed: 0, below_target: 2, failed: 0
+            )
+          end
+          monitor
+        end
+      expect(use_case).not_to receive(:call)
 
       status = StockAlertBot.run(
         config_path: config_path,
@@ -88,7 +104,8 @@ RSpec.describe "bin/bot" do
         notification_service_class: notification_service_class,
         brapi_provider_class: brapi_provider_class,
         market_data_service_class: market_data_service_class,
-        use_case_class: use_case_class
+        use_case_class: use_case_class,
+        monitor_class: monitor_class
       )
 
       expect(status).to eq(0)
@@ -96,11 +113,103 @@ RSpec.describe "bin/bot" do
         :configuration_loaded,
         [:warning, "first error"],
         [:warning, "second error"],
-        [:output, "Consultando PETR4..."],
-        [:processed, "PETR4"],
-        [:output, "Consultando WEGE3..."],
-        [:processed, "WEGE3"]
+        [:output, "PETR4: below target"],
+        [:output, "WEGE3: below target"],
+        [:output, "Summary: checked=2 alerted=0 suppressed=0 below_target=2 failed=0"]
       ])
+    end
+
+    it "prints all five safe outcomes and exact completed totals" do
+      stocks = %w[PETR4 VALE3 WEGE3 ITUB4 BBDC4].map do |ticker|
+        instance_double(Stock, ticker: ticker)
+      end
+      result = StockConfig::Result.new(stocks: stocks, errors: [])
+      allow(stock_config_class).to receive(:new)
+        .and_return(instance_double(StockConfig, load: result))
+      allow(use_case_class).to receive(:new).and_return(double("CheckStockTarget"))
+      allow(telegram_provider_class).to receive(:new).and_return(double("TelegramProvider"))
+      allow(notification_service_class).to receive(:new).and_return(double("NotificationService"))
+      allow(brapi_provider_class).to receive(:new).and_return(double("BrapiProvider"))
+      allow(market_data_service_class).to receive(:new).and_return(double("MarketDataService"))
+      output_lines = []
+      statuses = [:below_target, :alerted, :already_alerted, :quote_failed, :delivery_failed]
+      reasons = [nil, nil, nil, "Market data request timed out", "Notification was rejected"]
+      monitor = double("MonitorStocks")
+      allow(monitor_class).to receive(:new) do |on_outcome:, **_|
+        allow(monitor).to receive(:call).with(stocks) do
+          stocks.each_with_index do |stock, index|
+            on_outcome.call(
+              MonitorStocks::Outcome.new(stock: stock, status: statuses[index], reason: reasons[index])
+            )
+          end
+          MonitorStocks::Report.new(
+            checked: 5, alerted: 1, suppressed: 1, below_target: 1, failed: 2
+          )
+        end
+        monitor
+      end
+
+      status = StockAlertBot.run(
+        env: { "TELEGRAM_BOT_TOKEN" => "fake-token", "TELEGRAM_CHAT_ID" => "fake-chat",
+               "BRAPI_TOKEN" => "fake-brapi" },
+        output: ->(line) { output_lines << line },
+        stock_config_class: stock_config_class,
+        telegram_provider_class: telegram_provider_class,
+        notification_service_class: notification_service_class,
+        brapi_provider_class: brapi_provider_class,
+        market_data_service_class: market_data_service_class,
+        use_case_class: use_case_class,
+        monitor_class: monitor_class
+      )
+
+      expect(status).to eq(0)
+      expect(output_lines).to eq([
+        "PETR4: below target",
+        "VALE3: alert sent",
+        "WEGE3: already alerted",
+        "ITUB4: quote failed - Market data request timed out",
+        "BBDC4: delivery failed - Notification was rejected",
+        "Summary: checked=5 alerted=1 suppressed=1 below_target=1 failed=2"
+      ])
+      expect(output_lines.join).not_to include("fake-token", "fake-chat", "fake-brapi")
+    end
+
+    it "keeps an earlier outcome visible without a summary after an unexpected error" do
+      stock = instance_double(Stock, ticker: "PETR4")
+      result = StockConfig::Result.new(stocks: [stock], errors: [])
+      allow(stock_config_class).to receive(:new)
+        .and_return(instance_double(StockConfig, load: result))
+      allow(use_case_class).to receive(:new).and_return(double("CheckStockTarget"))
+      allow(telegram_provider_class).to receive(:new).and_return(double("TelegramProvider"))
+      allow(notification_service_class).to receive(:new).and_return(double("NotificationService"))
+      allow(brapi_provider_class).to receive(:new).and_return(double("BrapiProvider"))
+      allow(market_data_service_class).to receive(:new).and_return(double("MarketDataService"))
+      output_lines = []
+      monitor = double("MonitorStocks")
+      allow(monitor_class).to receive(:new) do |on_outcome:, **_|
+        allow(monitor).to receive(:call) do
+          on_outcome.call(MonitorStocks::Outcome.new(stock: stock, status: :alerted))
+          raise RuntimeError, "unexpected failure"
+        end
+        monitor
+      end
+
+      expect do
+        StockAlertBot.run(
+          env: { "TELEGRAM_BOT_TOKEN" => "fake", "TELEGRAM_CHAT_ID" => "fake",
+                 "BRAPI_TOKEN" => "fake" },
+          output: ->(line) { output_lines << line },
+          stock_config_class: stock_config_class,
+          telegram_provider_class: telegram_provider_class,
+          notification_service_class: notification_service_class,
+          brapi_provider_class: brapi_provider_class,
+          market_data_service_class: market_data_service_class,
+          use_case_class: use_case_class,
+          monitor_class: monitor_class
+        )
+      end.to raise_error(RuntimeError, "unexpected failure")
+
+      expect(output_lines).to eq(["PETR4: alert sent"])
     end
 
     it "reports an expected fatal configuration error before credentials or providers" do
