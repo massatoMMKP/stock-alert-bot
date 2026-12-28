@@ -23,14 +23,14 @@ Reliably notify the user when a configured asset target is reached, without coup
 - ✓ Keep credentials outside source control and read them from environment variables — existing runtime behavior
 - ✓ Run the current automated suite with 17 examples and no failures — verified before GSD initialization
 - ✓ Keep the `BrapiProvider` specification free of duplicated default HTTP response setup while preserving request and error behavior — validated in Phase 1: BRAPI Spec Baseline
+- ✓ Configure exactly one percentage or absolute-price target per stock and evaluate both through one deterministic `BigDecimal` policy — validated in Phase 2: Target Semantics and Input Validation
+- ✓ Validate the complete YAML watchlist with contextual errors before credentials, providers, or external requests are reached — validated in Phase 2: Target Semantics and Input Validation
 
 ### Active
 
 - [ ] Extract multi-stock orchestration from `bin/bot` into a testable `MonitorStocks` use case
 - [ ] Isolate operational failure per asset so one failed lookup does not stop remaining checks
 - [ ] Normalize BRAPI transport, HTTP, schema, and parsing failures behind provider-independent market-data errors
-- [ ] Integrate absolute-price targets through YAML configuration and `CheckStockTarget`, with defined behavior when both target types exist
-- [ ] Validate configuration and domain inputs with clear errors
 - [ ] Run monitoring periodically at a configurable interval while respecting provider limits
 - [ ] Prevent repeated notifications for a target already reported, including a defined restart policy
 - [ ] Add sufficient observability for unattended operation without exposing credentials
@@ -50,11 +50,12 @@ Reliably notify the user when a configured asset target is reached, without coup
 - `bin/bot` is the current composition root and performs a single synchronous pass over configured stocks before exiting.
 - The architecture separates domain, use-case, and infrastructure concerns and uses dependency injection plus provider contracts for external services.
 - BRAPI and Telegram integrations are operational and covered by unit tests with injected HTTP doubles.
-- The domain already contains an absolute-price target method, but the live configuration and use-case path only exercise percentage targets.
+- Percentage and absolute-price targets now share one domain predicate and one live use-case path, with explicit two-decimal half-up semantics.
+- YAML configuration is fully validated before credentials or provider construction; valid entries may proceed alongside ordered contextual entry errors.
 - A failure in BRAPI, Telegram, YAML parsing, or configuration currently escapes the stock loop and stops later assets.
 - The application has no persisted notification state, scheduling, structured logging, CI configuration, tracked README, tracked `.gitignore`, or pinned Ruby version.
 - GSD replaces Linear as the source of truth for project planning. Work is represented by requirements, roadmap phases, phase plans, state, and verification artifacts under `.planning/`.
-- Phase 1 completed the behavior-preserving `BrapiProvider` spec refactor; the next active phase defines target semantics and input validation.
+- Phases 1 and 2 are complete; the next active phase stabilizes provider-independent integration errors and finite transport policy.
 
 ## Constraints
 
@@ -63,10 +64,10 @@ Reliably notify the user when a configured asset target is reached, without coup
 - **Development method**: Use incremental TDD/BDD with explicit RED, GREEN, and REFACTOR checkpoints — do not implement several stages at once.
 - **Scope**: Work only within the active GSD phase or plan — unrelated functionality requires discussion before inclusion.
 - **Collaboration**: Explain the problem, trade-offs, expected behavior, changed files, and real command results — the project is educational as well as functional.
-- **Approval**: Obtain explicit authorization before commits, pushes, merges, material architectural changes, or external mutations.
-- **Git**: Use task-specific branches and English Conventional Commit messages after approval — `main` remains stable.
+- **Approval**: Authorization to implement a phase or task includes creating its branch, making atomic commits, pushing that branch, and opening its pull request; merging, material architectural changes, and unrelated external mutations still require separate explicit authorization.
+- **Git delivery**: Before implementation, update `main` and create a task-specific branch. Commit each completed GREEN/REFACTOR increment with an English Conventional Commit message, then push and open a pull request after verification — never implement directly on `main`.
 - **Security**: Never store or expose BRAPI or Telegram credentials in code, planning artifacts, logs, tests, or Git history.
-- **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready.
+- **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready. Before opening a pull request, explicitly report required manual tests and wait for their result, or explicitly state that no manual test is required.
 - **Simplicity**: Apply Clean Code, SOLID, DRY, KISS, and YAGNI pragmatically — abstractions must solve an observed problem.
 
 ## Key Decisions
@@ -80,7 +81,7 @@ Reliably notify the user when a configured asset target is reached, without coup
 | Start with the `BrapiProvider` spec refactor | Resume from the documented next task while avoiding unrelated behavior changes | ✓ Good — completed in Phase 1 |
 | Require approval before Git history or external changes | Preserve developer control and the project's incremental learning checkpoints | — Pending |
 | Include the complete unattended-monitoring backlog in the first GSD milestone | Deliver a coherent path from the baseline refactor through safe periodic execution | — Pending |
-| Require exactly one target type per stock | Avoid ambiguous OR/AND behavior and create a stable identity for alerts | — Pending |
+| Require exactly one target type per stock | Avoid ambiguous OR/AND behavior and create a stable identity for alerts | ✓ Good — validated in Phase 2 |
 | Re-arm an alert only after a below-target observation | Prevent repeated notifications while allowing a later genuine threshold crossing to notify again | — Pending |
 
 ## Evolution
@@ -101,4 +102,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-18 after Phase 1 completion*
+*Last updated: 2026-12-28 after Phase 2 completion*
