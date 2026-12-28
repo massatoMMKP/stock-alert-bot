@@ -62,3 +62,5 @@ All phase behaviors have automated offline verification. Real BRAPI and Telegram
 - [x] `nyquist_compliant: true` set in frontmatter.
 
 **Execution result:** 109 focused examples and 154 full-suite examples passed on 2026-12-28; all five changed production files passed `ruby -c`, and `git diff --check` passed.
+
+**Post-review regression:** PR #7 added two `Net::HTTPBadResponse` normalization examples. The provider pair passed 60 examples and the complete suite passed 156 examples, with no failures. See quick task `261228-vvp`.

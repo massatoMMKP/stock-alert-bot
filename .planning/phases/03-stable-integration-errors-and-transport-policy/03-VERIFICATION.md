@@ -34,3 +34,7 @@ The provider adapters each make one transport call. The services alone own their
 ## Manual verification
 
 No manual test is required before reviewing or merging these PRs. A post-merge live smoke test is optional and would require operator-provided credentials, consume BRAPI quota, and send a real Telegram message; it was intentionally not run here.
+
+## Post-review addendum
+
+PR #7 review identified an additional malformed HTTP protocol response path. Quick task `261228-vvp` normalized `Net::HTTPBadResponse` in both providers with safe fixed messages and nil causes. Both errors remain non-retryable. The updated code branch passed 60 focused provider examples and 156 full-suite examples, with no failures.

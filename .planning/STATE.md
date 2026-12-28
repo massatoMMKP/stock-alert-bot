@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-17)
 Phase: 4
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-28
+Last activity: 2026-12-28 - Completed quick task 261228-vvp: normalize malformed HTTP responses
 
 Progress: [██████████] 100%
 
@@ -85,6 +85,7 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 261228-kv0 | Package Phase 2 on a dedicated branch and reinforce delivery workflow | 2026-12-28 | 0ddf42d | [261228-kv0-package-phase-2-on-a-dedicated-branch-re](./quick/261228-kv0-package-phase-2-on-a-dedicated-branch-re/) |
 | 261228-q6p | Require pulling the latest main before starting a task or creating its branch | 2026-12-28 | 58f384a | [261228-q6p-require-pulling-the-latest-main-before-s](./quick/261228-q6p-require-pulling-the-latest-main-before-s/) |
+| 261228-vvp | Normalize `Net::HTTPBadResponse` in both providers without retry | 2026-12-28 | f7bd658 | [261228-vvp-normalize-net-httpbadresponse-in-both-pr](./quick/261228-vvp-normalize-net-httpbadresponse-in-both-pr/) |
 
 ## Deferred Items
 
