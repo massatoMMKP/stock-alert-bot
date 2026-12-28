@@ -51,9 +51,9 @@ completed: 2026-12-29
 
 ## Task Commits
 
-1. **Task 1:** `4193147` RED, `17f444b` GREEN.
-2. **Task 2:** `6eff048` RED, `a6e50ff` GREEN.
-3. **Task 3:** `30419ae` RED, `684a629` GREEN, `9acc941` REFACTOR.
+1. **Task 1:** `2795e4d` RED, `b8fe6da` GREEN.
+2. **Task 2:** `7f1a5af` RED, `87568ae` GREEN.
+3. **Task 3:** `18a2ec8` RED, `187447b` GREEN, `2319f72` REFACTOR.
 
 ## Decisions Made
 

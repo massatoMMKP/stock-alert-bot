@@ -51,9 +51,9 @@ completed: 2026-12-29
 
 ## Task Commits
 
-1. **RED specification:** `c42f8c5` — `test(04-03): specify CLI monitoring outcomes`.
-2. **GREEN implementation:** `cbbe1fc` — `feat(04-03): present monitor outcomes and run summary`.
-3. **REFACTOR/verification:** `2614ebe` — `test(04-03): verify CLI and monitor integration`.
+1. **RED specification:** `a2fef70` — `test(04-03): specify CLI monitoring outcomes`.
+2. **GREEN implementation:** `ab9a11a` — `feat(04-03): present monitor outcomes and run summary`.
+3. **REFACTOR/verification:** `c76ae46` — `test(04-03): verify CLI and monitor integration`.
 
 ## Decisions Made
 

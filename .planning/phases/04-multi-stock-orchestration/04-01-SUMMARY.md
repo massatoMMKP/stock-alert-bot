@@ -50,8 +50,8 @@ completed: 2026-12-29
 
 ## Task Commits
 
-1. **RED specification:** `d3cc164` — `test(04-01): specify single-stock outcomes`
-2. **GREEN implementation:** `4406198` — `feat(04-01): return explicit single-stock outcomes`
+1. **RED specification:** `56baa79` — `test(04-01): specify single-stock outcomes`
+2. **GREEN implementation:** `8989926` — `feat(04-01): return explicit single-stock outcomes`
 
 ## Decisions Made
 
