@@ -82,7 +82,7 @@ RSpec.describe "bin/bot" do
       expect(monitor_class).to receive(:new)
         .with(check_stock_target: use_case, on_outcome: kind_of(Proc)) do |arguments|
           callback = arguments.fetch(:on_outcome)
-          allow(monitor).to receive(:call).with(result.stocks).once do
+          expect(monitor).to receive(:call).with(result.stocks).once do
             result.stocks.each do |stock|
               callback.call(MonitorStocks::Outcome.new(stock: stock, status: :below_target))
             end
@@ -210,6 +210,33 @@ RSpec.describe "bin/bot" do
       end.to raise_error(RuntimeError, "unexpected failure")
 
       expect(output_lines).to eq(["PETR4: alert sent"])
+    end
+
+    it "uses the real monitor to continue after a known failure" do
+      first_stock = instance_double(Stock, ticker: "PETR4")
+      second_stock = instance_double(Stock, ticker: "VALE3")
+      stocks = [first_stock, second_stock]
+      result = StockConfig::Result.new(stocks: stocks, errors: [])
+      allow(StockConfig).to receive(:new)
+        .and_return(instance_double(StockConfig, load: result))
+      checker = double("CheckStockTarget")
+      expect(checker).to receive(:call).with(first_stock).ordered.and_raise(MarketDataTimeoutError)
+      expect(checker).to receive(:call).with(second_stock).ordered.and_return(:alerted)
+      allow(CheckStockTarget).to receive(:new).and_return(checker)
+      lines = []
+
+      status = StockAlertBot.run(
+        env: { "TELEGRAM_BOT_TOKEN" => "fake", "TELEGRAM_CHAT_ID" => "fake",
+               "BRAPI_TOKEN" => "fake" },
+        output: ->(line) { lines << line }
+      )
+
+      expect(status).to eq(0)
+      expect(lines).to eq([
+        "PETR4: quote failed - Market data request timed out",
+        "VALE3: alert sent",
+        "Summary: checked=2 alerted=1 suppressed=0 below_target=0 failed=1"
+      ])
     end
 
     it "reports an expected fatal configuration error before credentials or providers" do
