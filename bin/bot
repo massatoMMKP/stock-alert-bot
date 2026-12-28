@@ -7,26 +7,57 @@ require_relative "../lib/use_cases/check_stock_target"
 require_relative "../lib/infrastructure/notifications/notification_service"
 require_relative "../lib/infrastructure/notifications/telegram_provider"
 
-config_path = File.expand_path("../config/stocks.yml", __dir__)
-stocks = StockConfig.new(path: config_path).load
+module StockAlertBot
+  module_function
 
-provider = TelegramProvider.new(
-  token: ENV.fetch("TELEGRAM_BOT_TOKEN"),
-  chat_id: ENV.fetch("TELEGRAM_CHAT_ID")
-)
+  def run(
+    config_path: File.expand_path("../config/stocks.yml", __dir__),
+    env: ENV,
+    warning: ->(message) { warn(message) },
+    output: ->(message) { puts(message) },
+    stock_config_class: StockConfig,
+    telegram_provider_class: TelegramProvider,
+    notification_service_class: NotificationService,
+    brapi_provider_class: BrapiProvider,
+    market_data_service_class: MarketDataService,
+    use_case_class: CheckStockTarget
+  )
+    result = load_configuration(stock_config_class, config_path, warning)
+    return 1 unless result
 
-notifier = NotificationService.new(provider: provider)
+    result.errors.each { |error| warning.call(error.to_s) }
 
-use_case = CheckStockTarget.new(
-    market_data: MarketDataService.new(
-    provider: BrapiProvider.new(
-      token: ENV.fetch("BRAPI_TOKEN")
+    notifier = notification_service_class.new(
+      provider: telegram_provider_class.new(
+        token: env.fetch("TELEGRAM_BOT_TOKEN"),
+        chat_id: env.fetch("TELEGRAM_CHAT_ID")
+      )
     )
-  ),
-  notifier: notifier
-)
+    use_case = use_case_class.new(
+      market_data: market_data_service_class.new(
+        provider: brapi_provider_class.new(
+          token: env.fetch("BRAPI_TOKEN")
+        )
+      ),
+      notifier: notifier
+    )
 
-stocks.each do |stock|
-  puts "Consultando #{stock.ticker}..."
-  use_case.call(stock)
+    result.stocks.each do |stock|
+      output.call("Consultando #{stock.ticker}...")
+      use_case.call(stock)
+    end
+
+    0
+  end
+
+  def load_configuration(stock_config_class, config_path, warning)
+    stock_config_class.new(path: config_path).load
+  rescue StockConfig::ConfigurationError => error
+    warning.call(error.message)
+    nil
+  end
+
+  private_class_method :load_configuration
 end
+
+exit StockAlertBot.run if $PROGRAM_NAME == __FILE__
