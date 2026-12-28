@@ -46,15 +46,23 @@ class MonitorStocks
 
   def check_one(stock)
     status = @check_stock_target.call(stock)
-    raise ArgumentError, "Unexpected stock check outcome: #{status.inspect}" unless SUCCESS_STATUSES.include?(status)
+    unless SUCCESS_STATUSES.include?(status)
+      raise ArgumentError, "Unexpected stock check outcome: #{status.inspect}"
+    end
 
     Outcome.new(stock: stock, status: status).freeze
   rescue MarketDataError => error
-    Outcome.new(stock: stock, status: :quote_failed,
-                reason: safe_reason(error, SAFE_MARKET_ERRORS, "Market data failed")).freeze
+    failure_outcome(stock, :quote_failed, error, SAFE_MARKET_ERRORS, "Market data failed")
   rescue NotificationError => error
-    Outcome.new(stock: stock, status: :delivery_failed,
-                reason: safe_reason(error, SAFE_NOTIFICATION_ERRORS, "Notification failed")).freeze
+    failure_outcome(stock, :delivery_failed, error, SAFE_NOTIFICATION_ERRORS, "Notification failed")
+  end
+
+  def failure_outcome(stock, status, error, known_classes, fallback)
+    Outcome.new(
+      stock: stock,
+      status: status,
+      reason: safe_reason(error, known_classes, fallback)
+    ).freeze
   end
 
   def safe_reason(error, known_classes, fallback)
