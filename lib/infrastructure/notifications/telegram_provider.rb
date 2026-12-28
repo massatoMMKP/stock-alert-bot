@@ -23,6 +23,8 @@ class TelegramProvider
     response = @http_client.post_form(uri, form: { "chat_id" => @chat_id, "text" => message })
 
     validate_response(response)
+  rescue Net::HTTPBadResponse
+    raise NotificationInvalidResponseError, cause: nil
   rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout
     raise NotificationTimeoutError, cause: nil
   rescue SocketError, EOFError, IOError, SystemCallError, OpenSSL::SSL::SSLError

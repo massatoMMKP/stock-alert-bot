@@ -27,6 +27,8 @@ class BrapiProvider
     end
 
     quote_price(response.body)
+  rescue Net::HTTPBadResponse
+    raise MarketDataInvalidResponseError, cause: nil
   rescue Net::OpenTimeout, Net::ReadTimeout, Net::WriteTimeout
     raise MarketDataTimeoutError, cause: nil
   rescue SocketError, EOFError, IOError, SystemCallError, OpenSSL::SSL::SSLError
