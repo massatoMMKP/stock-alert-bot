@@ -4,6 +4,7 @@ require_relative "../lib/infrastructure/stock_config"
 require_relative "../lib/infrastructure/market_data/market_data_service"
 require_relative "../lib/infrastructure/market_data/brapi_provider"
 require_relative "../lib/use_cases/check_stock_target"
+require_relative "../lib/use_cases/monitor_stocks"
 require_relative "../lib/infrastructure/notifications/notification_service"
 require_relative "../lib/infrastructure/notifications/telegram_provider"
 
@@ -20,7 +21,8 @@ module StockAlertBot
     notification_service_class: NotificationService,
     brapi_provider_class: BrapiProvider,
     market_data_service_class: MarketDataService,
-    use_case_class: CheckStockTarget
+    use_case_class: CheckStockTarget,
+    monitor_class: MonitorStocks
   )
     result = load_configuration(stock_config_class, config_path, warning)
     return 1 unless result
@@ -42,10 +44,12 @@ module StockAlertBot
       notifier: notifier
     )
 
-    result.stocks.each do |stock|
-      output.call("Consultando #{stock.ticker}...")
-      use_case.call(stock)
-    end
+    monitor = monitor_class.new(
+      check_stock_target: use_case,
+      on_outcome: ->(outcome) { output.call(format_outcome(outcome)) }
+    )
+    report = monitor.call(result.stocks)
+    output.call(format_summary(report))
 
     0
   end
@@ -57,7 +61,26 @@ module StockAlertBot
     nil
   end
 
-  private_class_method :load_configuration
+  def format_outcome(outcome)
+    ticker = outcome.stock.ticker
+
+    case outcome.status
+    when :below_target then "#{ticker}: below target"
+    when :alerted then "#{ticker}: alert sent"
+    when :already_alerted then "#{ticker}: already alerted"
+    when :quote_failed then "#{ticker}: quote failed - #{outcome.reason}"
+    when :delivery_failed then "#{ticker}: delivery failed - #{outcome.reason}"
+    else raise ArgumentError, "Unexpected stock outcome: #{outcome.status.inspect}"
+    end
+  end
+
+  def format_summary(report)
+    "Summary: checked=#{report.checked} alerted=#{report.alerted} " \
+      "suppressed=#{report.suppressed} below_target=#{report.below_target} " \
+      "failed=#{report.failed}"
+  end
+
+  private_class_method :load_configuration, :format_outcome, :format_summary
 end
 
 exit StockAlertBot.run if $PROGRAM_NAME == __FILE__
