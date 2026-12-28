@@ -3,7 +3,10 @@ require_relative "../infrastructure/notifications/notification_errors"
 
 class MonitorStocks
   Outcome = Struct.new(:stock, :status, :reason, keyword_init: true)
-  Report = Struct.new(:outcomes, keyword_init: true)
+  Report = Struct.new(
+    :outcomes, :checked, :alerted, :suppressed, :below_target, :failed,
+    keyword_init: true
+  )
   SUCCESS_STATUSES = [:below_target, :alerted, :already_alerted].freeze
   SAFE_MARKET_ERRORS = [
     MarketDataTransportError, MarketDataTimeoutError, MarketDataHttpError,
@@ -28,7 +31,15 @@ class MonitorStocks
       @on_outcome.call(outcome)
     end
 
-    Report.new(outcomes: outcomes.freeze)
+    counts = outcomes.map(&:status).tally
+    Report.new(
+      outcomes: outcomes.freeze,
+      checked: outcomes.length,
+      alerted: counts.fetch(:alerted, 0),
+      suppressed: counts.fetch(:already_alerted, 0),
+      below_target: counts.fetch(:below_target, 0),
+      failed: counts.fetch(:quote_failed, 0) + counts.fetch(:delivery_failed, 0)
+    ).freeze
   end
 
   private
