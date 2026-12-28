@@ -37,7 +37,7 @@ RSpec.describe "market-data errors" do
     expect(errors.map(&:message).join).not_to include("fake-token")
   end
 
-  it "preserves the former stock-not-found constant as an alias" do
-    expect(StockNotFoundError).to be(UnknownTickerError)
+  it "preserves the former stock-not-found class during adapter migration" do
+    expect(StockNotFoundError.superclass).to be(MarketDataError)
   end
 end
