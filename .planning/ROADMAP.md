@@ -11,7 +11,7 @@ This milestone evolves the existing one-shot Ruby bot into a reliable unattended
 - Decimal phases (2.1, 2.2): Urgent insertions, marked `INSERTED`
 
 - [x] **Phase 1: BRAPI Spec Baseline** - Remove duplicated HTTP setup from the provider specs without changing production behavior. (completed 2026-12-18)
-- [ ] **Phase 2: Target Semantics and Input Validation** - Make percentage and absolute targets precise, exclusive, validated, and deterministic.
+- [x] **Phase 2: Target Semantics and Input Validation** - Make percentage and absolute targets precise, exclusive, validated, and deterministic. (completed 2026-12-20)
 - [ ] **Phase 3: Stable Integration Errors and Transport Policy** - Hide provider-specific failures behind stable contracts with bounded HTTP behavior.
 - [ ] **Phase 4: Multi-Stock Orchestration** - Run every configured stock sequentially with explicit outcomes and narrow failure isolation.
 - [ ] **Phase 5: Operational Contract and Repository Foundations** - Make runs observable, automatable, reproducible, and safe to contribute to.
@@ -39,7 +39,10 @@ This milestone evolves the existing one-shot Ruby bot into a reliable unattended
   2. User receives a contextual startup error when configuration is malformed, a ticker is missing, invalid, or duplicated, numeric values are invalid, or a stock defines both target types or neither.
   3. Invalid configuration is rejected before any BRAPI or Telegram request is attempted.
   4. A price exactly equal to the normalized threshold is treated as reached, using a documented decimal and rounding policy with deterministic boundary results.
-**Plans**: TBD
+**Plans**: 3 plans
+  - Wave 1: `02-01-PLAN.md` — exclusive BigDecimal target semantics and exact boundary behavior
+  - Wave 2 *(blocked on Wave 1)*: `02-02-PLAN.md` — safe YAML validation, normalization, duplicates, and contextual errors
+  - Wave 3 *(blocked on Wave 2)*: `02-03-PLAN.md` — live use-case and executable side-effect barrier
 
 ### Phase 3: Stable Integration Errors and Transport Policy
 **Goal**: Application workflows observe stable provider-independent failures while external calls remain finite and safe to retry.
@@ -50,7 +53,10 @@ This milestone evolves the existing one-shot Ruby bot into a reliable unattended
   2. Operator receives stable Telegram delivery failures for rejected, malformed, HTTP, timeout, and transport outcomes without credentials appearing in errors or diagnostics.
   3. BRAPI and Telegram connections and responses have finite configured timeout limits.
   4. Quote retries are capped and restricted to explicitly safe transient failures, while ambiguous Telegram delivery failures are not automatically retried.
-**Plans**: TBD
+**Plans**: 3 plans
+  - Wave 1: `03-01-PLAN.md` — finite shared HTTP transport and stable integration error contracts
+  - Wave 2 *(blocked on Wave 1)*: `03-02-PLAN.md` — complete BRAPI translation and bounded quote retry
+  - Wave 2 *(blocked on Wave 1)*: `03-03-PLAN.md` — complete Telegram translation and duplicate-safe notification retry
 
 ### Phase 4: Multi-Stock Orchestration
 **Goal**: Operators can run one testable workflow that checks the full watchlist and reports each result without hiding programming defects.
@@ -108,8 +114,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7.
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. BRAPI Spec Baseline | 1/1 | Complete | 2026-12-18 |
-| 2. Target Semantics and Input Validation | 0/TBD | Not started | - |
-| 3. Stable Integration Errors and Transport Policy | 0/TBD | Not started | - |
+| 2. Target Semantics and Input Validation | 3/3 | Complete   | 2026-12-20 |
+| 3. Stable Integration Errors and Transport Policy | 0/3 | Planned | - |
 | 4. Multi-Stock Orchestration | 0/TBD | Not started | - |
 | 5. Operational Contract and Repository Foundations | 0/TBD | Not started | - |
 | 6. Durable Alert Idempotency | 0/TBD | Not started | - |

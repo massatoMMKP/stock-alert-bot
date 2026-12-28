@@ -16,10 +16,10 @@ The project is also a practical software-engineering learning environment. Devel
 - **Development method**: Use incremental TDD/BDD with explicit RED, GREEN, and REFACTOR checkpoints — do not implement several stages at once.
 - **Scope**: Work only within the active GSD phase or plan — unrelated functionality requires discussion before inclusion.
 - **Collaboration**: Explain the problem, trade-offs, expected behavior, changed files, and real command results — the project is educational as well as functional.
-- **Approval**: Obtain explicit authorization before commits, pushes, merges, material architectural changes, or external mutations.
-- **Git**: Use task-specific branches and English Conventional Commit messages after approval — `main` remains stable.
+- **Approval**: Authorization to implement a phase or task includes creating its branch, making atomic commits, pushing that branch, and opening its pull request; merging, material architectural changes, and unrelated external mutations still require separate explicit authorization.
+- **Git delivery**: Before implementation, update `main` and create a task-specific branch. Commit each completed GREEN/REFACTOR increment with an English Conventional Commit message, then push and open a pull request after verification — never implement directly on `main`.
 - **Security**: Never store or expose BRAPI or Telegram credentials in code, planning artifacts, logs, tests, or Git history.
-- **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready.
+- **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready. Before opening a pull request, explicitly report required manual tests and wait for their result, or explicitly state that no manual test is required.
 - **Simplicity**: Apply Clean Code, SOLID, DRY, KISS, and YAGNI pragmatically — abstractions must solve an observed problem.
 <!-- GSD:project-end -->
 

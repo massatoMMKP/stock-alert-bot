@@ -15,11 +15,11 @@ Requirements for the first GSD milestone: a reliable, unattended, periodically e
 
 ### Targets and Configuration
 
-- [ ] **TARG-01**: User can configure either a percentage target or an absolute-price target for each stock in YAML.
-- [ ] **TARG-02**: User receives a clear configuration error when a stock defines both target types or neither target type.
-- [ ] **TARG-03**: User receives contextual validation errors for malformed YAML, missing or invalid tickers, duplicate tickers, non-positive purchase prices, and invalid target values before any external request is made.
-- [ ] **TARG-04**: User receives an alert when the observed price is exactly equal to or greater than the configured threshold.
-- [ ] **TARG-05**: User gets deterministic target comparisons using a documented decimal representation and rounding policy rather than binary floating-point assumptions.
+- [x] **TARG-01**: User can configure either a percentage target or an absolute-price target for each stock in YAML.
+- [x] **TARG-02**: User receives a clear configuration error when a stock defines both target types or neither target type.
+- [x] **TARG-03**: User receives contextual validation errors for malformed YAML, missing or invalid tickers, duplicate tickers, non-positive purchase prices, and invalid target values before any external request is made.
+- [x] **TARG-04**: User receives an alert when the observed price is exactly equal to or greater than the configured threshold.
+- [x] **TARG-05**: User gets deterministic target comparisons using a documented decimal representation and rounding policy rather than binary floating-point assumptions.
 
 ### Integration Resilience
 
@@ -115,11 +115,11 @@ Every v1 requirement is mapped to exactly one roadmap phase.
 | TEST-01 | Phase 1 | Complete |
 | TEST-02 | Phase 1 | Complete |
 | TEST-03 | Phase 1 | Complete |
-| TARG-01 | Phase 2 | Pending |
-| TARG-02 | Phase 2 | Pending |
-| TARG-03 | Phase 2 | Pending |
-| TARG-04 | Phase 2 | Pending |
-| TARG-05 | Phase 2 | Pending |
+| TARG-01 | Phase 2 | Complete |
+| TARG-02 | Phase 2 | Complete |
+| TARG-03 | Phase 2 | Complete |
+| TARG-04 | Phase 2 | Complete |
+| TARG-05 | Phase 2 | Complete |
 | INTG-01 | Phase 3 | Pending |
 | INTG-02 | Phase 3 | Pending |
 | INTG-03 | Phase 3 | Pending |
