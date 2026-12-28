@@ -30,8 +30,9 @@ RSpec.describe MarketDataService do
 
     [MarketDataTransportError, MarketDataTimeoutError].each do |error_class|
       it "retries #{error_class} once after one second" do
-        allow(provider).to receive(:price_for).and_raise(error_class).once
-        allow(provider).to receive(:price_for).and_return(56.0)
+        allow(provider).to receive(:price_for).and_invoke(
+          ->(*) { raise error_class }, ->(*) { 56.0 }
+        )
         expect(sleeper).to receive(:sleep).with(1).once
 
         expect(market_data_service.price_for("PETR4")).to eq(56.0)
@@ -41,8 +42,9 @@ RSpec.describe MarketDataService do
 
     [500, 502, 503, 504].each do |status|
       it "retries HTTP #{status} once after one second" do
-        allow(provider).to receive(:price_for).and_raise(MarketDataHttpError.new(status: status)).once
-        allow(provider).to receive(:price_for).and_return(56.0)
+        allow(provider).to receive(:price_for).and_invoke(
+          ->(*) { raise MarketDataHttpError.new(status: status) }, ->(*) { 56.0 }
+        )
         expect(sleeper).to receive(:sleep).with(1).once
 
         expect(market_data_service.price_for("PETR4")).to eq(56.0)
@@ -52,10 +54,10 @@ RSpec.describe MarketDataService do
 
     [0, 3, 10].each do |delay|
       it "retries HTTP 429 once with a #{delay}-second hint" do
-        allow(provider).to receive(:price_for).and_raise(
-          MarketDataHttpError.new(status: 429, retry_after: delay)
-        ).once
-        allow(provider).to receive(:price_for).and_return(56.0)
+        allow(provider).to receive(:price_for).and_invoke(
+          ->(*) { raise MarketDataHttpError.new(status: 429, retry_after: delay) },
+          ->(*) { 56.0 }
+        )
         expect(sleeper).to receive(:sleep).with(delay).once
 
         expect(market_data_service.price_for("PETR4")).to eq(56.0)
@@ -98,8 +100,9 @@ RSpec.describe MarketDataService do
 
     it "propagates a second failure without a third attempt" do
       failure = MarketDataTimeoutError.new
-      allow(provider).to receive(:price_for).and_raise(MarketDataTransportError).once
-      allow(provider).to receive(:price_for).and_raise(failure)
+      allow(provider).to receive(:price_for).and_invoke(
+        ->(*) { raise MarketDataTransportError }, ->(*) { raise failure }
+      )
       expect(sleeper).to receive(:sleep).with(1).once
 
       expect { market_data_service.price_for("PETR4") }.to raise_error(failure)
