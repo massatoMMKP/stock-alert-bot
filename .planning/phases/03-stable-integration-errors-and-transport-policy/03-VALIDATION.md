@@ -1,7 +1,7 @@
 ---
 phase: 03
 slug: stable-integration-errors-and-transport-policy
-status: draft
+status: complete
 nyquist_compliant: true
 wave_0_complete: true
 created: 2026-12-28
@@ -33,18 +33,18 @@ created: 2026-12-28
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 03-01-01 | 01 | 1 | INTG-03 | T-03-01, T-03-02 | Finite local settings; hidden retry disabled | unit | `bundle exec rspec spec/infrastructure/http/net_http_client_spec.rb` | ❌ W0 | ⬜ pending |
-| 03-01-02 | 01 | 1 | INTG-01, INTG-02 | T-03-03 | Stable errors carry only safe semantic data | unit | `bundle exec rspec spec/infrastructure/market_data/market_data_errors_spec.rb spec/infrastructure/notifications/notification_errors_spec.rb` | ❌ W0 | ⬜ pending |
-| 03-02-01 | 02 | 2 | INTG-01 | T-03-03, T-03-04 | BRAPI details and credentials do not escape | unit | `bundle exec rspec spec/infrastructure/market_data/brapi_provider_spec.rb` | ✅ | ⬜ pending |
-| 03-02-02 | 02 | 2 | INTG-04 | T-03-01, T-03-05 | At most two safe quote attempts | unit | `bundle exec rspec spec/infrastructure/market_data/market_data_service_spec.rb` | ✅ | ⬜ pending |
-| 03-03-01 | 03 | 2 | INTG-02, INTG-05 | T-03-03, T-03-06 | Telegram failures are safe and ambiguity is explicit | unit | `bundle exec rspec spec/infrastructure/notifications/telegram_provider_spec.rb` | ✅ | ⬜ pending |
-| 03-03-02 | 03 | 2 | INTG-05 | T-03-05, T-03-06 | Only proven pre-delivery rejection retries once | unit | `bundle exec rspec spec/infrastructure/notifications/notification_service_spec.rb` | ✅ | ⬜ pending |
+| 03-01-01 | 01 | 1 | INTG-03 | T-03-01, T-03-02 | Finite local settings; hidden retry disabled | unit | `bundle exec rspec spec/infrastructure/http/net_http_client_spec.rb` | ✅ | ✅ passed |
+| 03-01-02 | 01 | 1 | INTG-01, INTG-02 | T-03-03 | Stable errors carry only safe semantic data | unit | `bundle exec rspec spec/infrastructure/market_data/market_data_errors_spec.rb spec/infrastructure/notifications/notification_errors_spec.rb` | ✅ | ✅ passed |
+| 03-02-01 | 02 | 2 | INTG-01 | T-03-03, T-03-04 | BRAPI details and credentials do not escape | unit | `bundle exec rspec spec/infrastructure/market_data/brapi_provider_spec.rb` | ✅ | ✅ passed |
+| 03-02-02 | 02 | 2 | INTG-04 | T-03-01, T-03-05 | At most two safe quote attempts | unit | `bundle exec rspec spec/infrastructure/market_data/market_data_service_spec.rb` | ✅ | ✅ passed |
+| 03-03-01 | 03 | 2 | INTG-02, INTG-05 | T-03-03, T-03-06 | Telegram failures are safe and ambiguity is explicit | unit | `bundle exec rspec spec/infrastructure/notifications/telegram_provider_spec.rb` | ✅ | ✅ passed |
+| 03-03-02 | 03 | 2 | INTG-05 | T-03-05, T-03-06 | Only proven pre-delivery rejection retries once | unit | `bundle exec rspec spec/infrastructure/notifications/notification_service_spec.rb` | ✅ | ✅ passed |
 
 ## Wave 0 Requirements
 
-- [ ] `spec/infrastructure/http/net_http_client_spec.rb` — new transport contract.
-- [ ] `spec/infrastructure/market_data/market_data_errors_spec.rb` — structured market error attributes.
-- [ ] `spec/infrastructure/notifications/notification_errors_spec.rb` — structured notification error attributes.
+- [x] `spec/infrastructure/http/net_http_client_spec.rb` — new transport contract.
+- [x] `spec/infrastructure/market_data/market_data_errors_spec.rb` — structured market error attributes.
+- [x] `spec/infrastructure/notifications/notification_errors_spec.rb` — structured notification error attributes.
 
 RSpec infrastructure already exists; Wave 0 means the RED test creation in Plan 03-01, not a dependency-install step.
 
@@ -61,4 +61,6 @@ All phase behaviors have automated offline verification. Real BRAPI and Telegram
 - [x] Feedback latency < 5 seconds on the current 55-example baseline.
 - [x] `nyquist_compliant: true` set in frontmatter.
 
-**Approval:** pending execution results
+**Execution result:** 109 focused examples and 154 full-suite examples passed on 2026-12-28; all five changed production files passed `ruby -c`, and `git diff --check` passed.
+
+**Post-review regression:** PR #7 added two `Net::HTTPBadResponse` normalization examples. The provider pair passed 60 examples and the complete suite passed 156 examples, with no failures. See quick task `261228-vvp`.
