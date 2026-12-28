@@ -36,4 +36,70 @@ RSpec.describe MonitorStocks do
       "check VALE3", "publish VALE3: alerted"
     ])
   end
+
+  it "classifies a market-data timeout and continues to the next stock" do
+    checker = double("CheckStockTarget")
+    expect(checker).to receive(:call).with(first_stock).ordered.and_raise(MarketDataTimeoutError)
+    expect(checker).to receive(:call).with(second_stock).ordered.and_return(:alerted)
+
+    report = described_class.new(check_stock_target: checker).call([first_stock, second_stock])
+
+    expect(report.outcomes.map(&:status)).to eq([:quote_failed, :alerted])
+    expect(report.outcomes.first.reason).to eq("Market data request timed out")
+  end
+
+  it "classifies a confirmed notification rejection and continues" do
+    checker = double("CheckStockTarget")
+    expect(checker).to receive(:call).with(first_stock).ordered.and_raise(NotificationRejectedError)
+    expect(checker).to receive(:call).with(second_stock).ordered.and_return(:below_target)
+
+    report = described_class.new(check_stock_target: checker).call([first_stock, second_stock])
+
+    expect(report.outcomes.map(&:status)).to eq([:delivery_failed, :below_target])
+    expect(report.outcomes.first.reason).to eq("Notification was rejected")
+  end
+
+  [MarketDataError, NotificationError].each do |error_class|
+    it "does not expose arbitrary #{error_class} messages" do
+      checker = double("CheckStockTarget")
+      allow(checker).to receive(:call).and_raise(error_class, "fake-token-secret")
+
+      outcome = described_class.new(check_stock_target: checker).call([first_stock]).outcomes.first
+
+      expect(outcome.reason).not_to include("fake-token-secret")
+      expect(outcome.reason).not_to be_empty
+    end
+  end
+
+  [RuntimeError, NoMethodError].each do |error_class|
+    it "propagates #{error_class} and stops later checks" do
+      checker = double("CheckStockTarget")
+      expect(checker).to receive(:call).with(first_stock).and_raise(error_class)
+      expect(checker).not_to receive(:call).with(second_stock)
+
+      expect do
+        described_class.new(check_stock_target: checker).call([first_stock, second_stock])
+      end.to raise_error(error_class)
+    end
+  end
+
+  it "rejects an unknown success status" do
+    checker = double("CheckStockTarget", call: :bogus)
+
+    expect do
+      described_class.new(check_stock_target: checker).call([first_stock])
+    end.to raise_error(ArgumentError, /bogus/)
+  end
+
+  it "does not classify a callback error as a stock failure" do
+    checker = double("CheckStockTarget")
+    expect(checker).to receive(:call).with(first_stock).and_return(:alerted)
+    expect(checker).not_to receive(:call).with(second_stock)
+    callback = ->(_outcome) { raise MarketDataError, "callback failed" }
+
+    expect do
+      described_class.new(check_stock_target: checker, on_outcome: callback)
+        .call([first_stock, second_stock])
+    end.to raise_error(MarketDataError, "callback failed")
+  end
 end
