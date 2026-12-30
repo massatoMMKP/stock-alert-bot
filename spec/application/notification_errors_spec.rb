@@ -1,5 +1,5 @@
 require "spec_helper"
-require_relative "../../../lib/infrastructure/notifications/notification_errors"
+require_relative "../../lib/application/operational_errors"
 
 RSpec.describe "notification errors" do
   it "exposes provider-independent transport and response categories" do

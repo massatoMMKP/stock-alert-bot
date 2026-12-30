@@ -1,7 +1,6 @@
 require "spec_helper"
 require_relative "../../lib/domain/stock"
-require_relative "../../lib/infrastructure/market_data/market_data_errors"
-require_relative "../../lib/infrastructure/notifications/notification_errors"
+require_relative "../../lib/application/operational_errors"
 require_relative "../../lib/use_cases/monitor_stocks"
 
 RSpec.describe MonitorStocks do

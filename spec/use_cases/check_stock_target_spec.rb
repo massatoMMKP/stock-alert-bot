@@ -2,8 +2,7 @@ require "bigdecimal"
 require "spec_helper"
 require_relative "../../lib/domain/stock"
 require_relative "../../lib/use_cases/check_stock_target"
-require_relative "../../lib/infrastructure/market_data/market_data_errors"
-require_relative "../../lib/infrastructure/notifications/notification_errors"
+require_relative "../../lib/application/operational_errors"
 
 RSpec.describe CheckStockTarget do
   subject(:use_case) do

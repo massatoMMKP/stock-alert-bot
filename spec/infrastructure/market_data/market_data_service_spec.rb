@@ -1,5 +1,5 @@
 require "spec_helper"
-require_relative "../../../lib/infrastructure/market_data/market_data_errors"
+require_relative "../../../lib/application/operational_errors"
 require_relative "../../../lib/infrastructure/market_data/market_data_service"
 
 RSpec.describe MarketDataService do

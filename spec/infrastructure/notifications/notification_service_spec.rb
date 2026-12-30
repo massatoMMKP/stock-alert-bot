@@ -1,5 +1,5 @@
 require "spec_helper"
-require_relative "../../../lib/infrastructure/notifications/notification_errors"
+require_relative "../../../lib/application/operational_errors"
 require_relative "../../../lib/infrastructure/notifications/notification_service"
 
 RSpec.describe NotificationService do

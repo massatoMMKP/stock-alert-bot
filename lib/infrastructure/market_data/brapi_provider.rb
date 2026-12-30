@@ -3,7 +3,7 @@ require "openssl"
 require "json"
 require "uri"
 require_relative "market_data_provider"
-require_relative "market_data_errors"
+require_relative "../../application/operational_errors"
 require_relative "../http/net_http_client"
 
 class BrapiProvider

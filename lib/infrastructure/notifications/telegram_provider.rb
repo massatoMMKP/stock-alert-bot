@@ -3,7 +3,7 @@ require "openssl"
 require "uri"
 require "json"
 require_relative "notification_provider"
-require_relative "notification_errors"
+require_relative "../../application/operational_errors"
 require_relative "../http/net_http_client"
 
 class TelegramProvider

@@ -1,5 +1,4 @@
-require_relative "../infrastructure/market_data/market_data_errors"
-require_relative "../infrastructure/notifications/notification_errors"
+require_relative "../application/operational_errors"
 
 class MonitorStocks
   Outcome = Struct.new(:stock, :status, :reason, keyword_init: true)
@@ -8,14 +7,6 @@ class MonitorStocks
     keyword_init: true
   )
   SUCCESS_STATUSES = [:below_target, :alerted, :already_alerted].freeze
-  SAFE_MARKET_ERRORS = [
-    MarketDataTransportError, MarketDataTimeoutError, MarketDataHttpError,
-    MarketDataInvalidResponseError, UnknownTickerError
-  ].freeze
-  SAFE_NOTIFICATION_ERRORS = [
-    NotificationTransportError, NotificationTimeoutError, NotificationHttpError,
-    NotificationRejectedError, NotificationInvalidResponseError
-  ].freeze
 
   def initialize(check_stock_target:, on_outcome: ->(_outcome) {})
     @check_stock_target = check_stock_target
@@ -31,6 +22,12 @@ class MonitorStocks
       @on_outcome.call(outcome)
     end
 
+    build_report(outcomes)
+  end
+
+  private
+
+  def build_report(outcomes)
     counts = outcomes.map(&:status).tally
     Report.new(
       outcomes: outcomes.freeze,
@@ -42,8 +39,6 @@ class MonitorStocks
     ).freeze
   end
 
-  private
-
   def check_one(stock)
     status = @check_stock_target.call(stock)
     unless SUCCESS_STATUSES.include?(status)
@@ -52,20 +47,16 @@ class MonitorStocks
 
     Outcome.new(stock: stock, status: status).freeze
   rescue MarketDataError => error
-    failure_outcome(stock, :quote_failed, error, SAFE_MARKET_ERRORS, "Market data failed")
+    failure_outcome(stock, :quote_failed, error)
   rescue NotificationError => error
-    failure_outcome(stock, :delivery_failed, error, SAFE_NOTIFICATION_ERRORS, "Notification failed")
+    failure_outcome(stock, :delivery_failed, error)
   end
 
-  def failure_outcome(stock, status, error, known_classes, fallback)
+  def failure_outcome(stock, status, error)
     Outcome.new(
       stock: stock,
       status: status,
-      reason: safe_reason(error, known_classes, fallback)
+      reason: OperationalErrorReason.for(error)
     ).freeze
-  end
-
-  def safe_reason(error, known_classes, fallback)
-    known_classes.include?(error.class) ? error.message : fallback
   end
 end

@@ -1,4 +1,4 @@
-require_relative "notification_errors"
+require_relative "../../application/operational_errors"
 
 class NotificationService
   MAX_RETRY_DELAY = 10
