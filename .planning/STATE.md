@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: ready_to_plan
 stopped_at: Phase 04 complete (3/3) — ready to discuss Phase 5
-last_updated: 2026-12-30T22:52:55Z
-last_activity: 2026-12-30
+last_updated: 2026-12-30T23:21:40Z
+last_activity: 2026-12-31
 progress:
   total_phases: 7
   completed_phases: 4
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-17)
 Phase: 5
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-12-30 - Completed quick task 261230-ww1: address PR #10 review comments
+Last activity: 2026-12-31 - Completed quick task 261231-0c3: deduplicate safe operational error messages
 
 Progress: [██████████] 100%
 
@@ -88,6 +88,7 @@ None yet.
 | 261228-q6p | Require pulling the latest main before starting a task or creating its branch | 2026-12-28 | 58f384a | [261228-q6p-require-pulling-the-latest-main-before-s](./quick/261228-q6p-require-pulling-the-latest-main-before-s/) |
 | 261228-vvp | Normalize `Net::HTTPBadResponse` in both providers without retry | 2026-12-28 | f7bd658 | [261228-vvp-normalize-net-httpbadresponse-in-both-pr](./quick/261228-vvp-normalize-net-httpbadresponse-in-both-pr/) |
 | 261230-ww1 | Move operational error contract to application and extract monitor report | 2026-12-30 | 171d40f | [261230-ww1-address-pr-10-review-move-normalized-err](./quick/261230-ww1-address-pr-10-review-move-normalized-err/) |
+| 261231-0c3 | Deduplicate safe operational error messages | 2026-12-31 | 166f004 | [261231-0c3-deduplicate-safe-operational-error-messa](./quick/261231-0c3-deduplicate-safe-operational-error-messa/) |
 
 ## Deferred Items
 
