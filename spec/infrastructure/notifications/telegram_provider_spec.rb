@@ -3,7 +3,7 @@ require "net/http"
 require "openssl"
 require "uri"
 require_relative "../../../lib/infrastructure/notifications/telegram_provider"
-require_relative "../../../lib/infrastructure/notifications/notification_errors"
+require_relative "../../../lib/application/operational_errors"
 
 RSpec.describe TelegramProvider do
   subject(:provider) do

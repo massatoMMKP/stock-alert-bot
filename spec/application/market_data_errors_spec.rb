@@ -1,5 +1,5 @@
 require "spec_helper"
-require_relative "../../../lib/infrastructure/market_data/market_data_errors"
+require_relative "../../lib/application/operational_errors"
 
 RSpec.describe "market-data errors" do
   it "exposes provider-independent transport and response categories" do

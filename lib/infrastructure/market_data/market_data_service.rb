@@ -1,4 +1,4 @@
-require_relative "market_data_errors"
+require_relative "../../application/operational_errors"
 
 class MarketDataService
   RETRYABLE_HTTP_STATUSES = [500, 502, 503, 504].freeze
