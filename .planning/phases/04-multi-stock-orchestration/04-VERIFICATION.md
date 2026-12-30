@@ -52,3 +52,9 @@ No gaps. Durable suppression, timestamped logging, and exit-code policy remain e
 ---
 
 _Verifier: Codex (inline; subagents were not requested)_
+
+## Post-review addendum — 2026-12-30
+
+PR #10 review feedback was addressed in code commit `171d40f`. The provider-independent error classes and safe-reason policy now live in `lib/application/operational_errors.rb`; `MonitorStocks` no longer imports infrastructure files or owns the safe-class list. It builds the completed report through a private `build_report` method. The error-reason contract derives public text from known exact classes and validated HTTP status, not from a possibly replaced exception message; unknown classes retain generic reasons.
+
+The focused RED test for a replaced known-error message failed as expected (6 examples, 2 failures). After GREEN and REFACTOR, `bundle exec rspec spec/application/operational_errors_spec.rb spec/use_cases/monitor_stocks_spec.rb` passed (19 examples, 0 failures), and `bundle exec rspec` passed (184 examples, 0 failures). Both changed runtime files passed `ruby -c`, and `git diff --cached --check` exited 0 with no output. No manual test is required because the affected contract and CLI behavior are covered offline without live provider calls.

@@ -49,6 +49,7 @@ Reliably notify the user when a configured asset target is reached, without coup
 - The repository is a brownfield Ruby 3.4.1 project using RSpec 3.13.2, Bundler 2.6.6, and standard-library `Net::HTTP`, `JSON`, and `YAML`.
 - `bin/bot` is the composition root and delegates one synchronous watchlist pass to `MonitorStocks` before exiting.
 - The architecture separates domain, use-case, and infrastructure concerns and uses dependency injection plus provider contracts for external services.
+- Provider-independent operational errors and their credential-safe presentation policy live in `lib/application/operational_errors.rb`; adapters raise them and `MonitorStocks` handles only their two error roots.
 - BRAPI and Telegram integrations are operational and covered by unit tests with injected HTTP doubles.
 - Percentage and absolute-price targets now share one domain predicate and one live use-case path, with explicit two-decimal half-up semantics.
 - YAML configuration is fully validated before credentials or provider construction; valid entries may proceed alongside ordered contextual entry errors.
