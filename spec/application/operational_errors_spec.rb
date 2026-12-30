@@ -2,6 +2,36 @@ require "spec_helper"
 require_relative "../../lib/application/operational_errors"
 
 RSpec.describe "operational error reasons" do
+  it "uses each error class's safe message for construction and presentation" do
+    errors = [
+      MarketDataTransportError.new,
+      MarketDataTimeoutError.new,
+      MarketDataInvalidResponseError.new,
+      UnknownTickerError.new,
+      NotificationTransportError.new,
+      NotificationTimeoutError.new,
+      NotificationRejectedError.new,
+      NotificationInvalidResponseError.new
+    ]
+
+    errors.each do |error|
+      expect(error.message).to eq(error.class::SAFE_MESSAGE)
+      expect(OperationalErrorReason.for(error)).to eq(error.class::SAFE_MESSAGE)
+      expect(error.class::SAFE_MESSAGE).to be_frozen
+    end
+  end
+
+  it "uses each HTTP error class's status formatter for construction and presentation" do
+    errors = [MarketDataHttpError.new(status: 429), NotificationHttpError.new(status: 503)]
+
+    errors.each do |error|
+      safe_message = error.class.safe_message(status: error.status)
+      expect(error.message).to eq(safe_message)
+      expect(OperationalErrorReason.for(error)).to eq(safe_message)
+      expect(error.class::SAFE_MESSAGE_PREFIX).to be_frozen
+    end
+  end
+
   it "exposes only fixed market-data messages for exact known classes" do
     errors = [
       MarketDataTransportError.new,

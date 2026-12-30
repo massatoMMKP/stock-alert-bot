@@ -1,115 +1,119 @@
 class MarketDataError < StandardError; end
 
 class MarketDataTransportError < MarketDataError
+  SAFE_MESSAGE = "Market data transport failed".freeze
+
   def initialize
-    super(error_message)
-  end
-
-  private
-
-  def error_message
-    "Market data transport failed"
+    super(self.class::SAFE_MESSAGE)
   end
 end
 
 class MarketDataTimeoutError < MarketDataTransportError
-  private
-
-  def error_message
-    "Market data request timed out"
-  end
+  SAFE_MESSAGE = "Market data request timed out".freeze
 end
 
 class MarketDataHttpError < MarketDataError
+  SAFE_MESSAGE_PREFIX = "Market data request failed with HTTP status".freeze
+
   attr_reader :status, :retry_after
+
+  def self.safe_message(status:)
+    "#{SAFE_MESSAGE_PREFIX} #{status}"
+  end
 
   def initialize(status:, retry_after: nil)
     @status = Integer(status, exception: false)
     @retry_after = Integer(retry_after, exception: false)
-    super("Market data request failed with HTTP status #{@status}")
+    super(self.class.safe_message(status: @status))
   end
 end
 
 class MarketDataInvalidResponseError < MarketDataError
+  SAFE_MESSAGE = "Market data response was invalid".freeze
+
   def initialize
-    super("Market data response was invalid")
+    super(SAFE_MESSAGE)
   end
 end
 
 class UnknownTickerError < MarketDataError
+  SAFE_MESSAGE = "Market data ticker was not found".freeze
+
   def initialize
-    super("Market data ticker was not found")
+    super(SAFE_MESSAGE)
   end
 end
 
 class NotificationError < StandardError; end
 
 class NotificationTransportError < NotificationError
+  SAFE_MESSAGE = "Notification transport failed".freeze
+
   def initialize
-    super(error_message)
-  end
-
-  private
-
-  def error_message
-    "Notification transport failed"
+    super(self.class::SAFE_MESSAGE)
   end
 end
 
 class NotificationTimeoutError < NotificationTransportError
-  private
-
-  def error_message
-    "Notification request timed out"
-  end
+  SAFE_MESSAGE = "Notification request timed out".freeze
 end
 
 class NotificationHttpError < NotificationError
+  SAFE_MESSAGE_PREFIX = "Notification request failed with HTTP status".freeze
+
   attr_reader :status
+
+  def self.safe_message(status:)
+    "#{SAFE_MESSAGE_PREFIX} #{status}"
+  end
 
   def initialize(status:)
     @status = Integer(status, exception: false)
-    super("Notification request failed with HTTP status #{@status}")
+    super(self.class.safe_message(status: @status))
   end
 end
 
 class NotificationRejectedError < NotificationError
+  SAFE_MESSAGE = "Notification was rejected".freeze
+
   attr_reader :retry_after
 
   def initialize(retry_after: nil)
     @retry_after = Integer(retry_after, exception: false)
-    super("Notification was rejected")
+    super(SAFE_MESSAGE)
   end
 end
 
 class NotificationInvalidResponseError < NotificationError
+  SAFE_MESSAGE = "Notification response was invalid".freeze
+
   def initialize
-    super("Notification response was invalid")
+    super(SAFE_MESSAGE)
   end
 end
 
 module OperationalErrorReason
   MARKET_REASONS = {
-    MarketDataTransportError => "Market data transport failed",
-    MarketDataTimeoutError => "Market data request timed out",
-    MarketDataInvalidResponseError => "Market data response was invalid",
-    UnknownTickerError => "Market data ticker was not found"
+    MarketDataTransportError => MarketDataTransportError::SAFE_MESSAGE,
+    MarketDataTimeoutError => MarketDataTimeoutError::SAFE_MESSAGE,
+    MarketDataInvalidResponseError => MarketDataInvalidResponseError::SAFE_MESSAGE,
+    UnknownTickerError => UnknownTickerError::SAFE_MESSAGE
   }.freeze
   NOTIFICATION_REASONS = {
-    NotificationTransportError => "Notification transport failed",
-    NotificationTimeoutError => "Notification request timed out",
-    NotificationRejectedError => "Notification was rejected",
-    NotificationInvalidResponseError => "Notification response was invalid"
+    NotificationTransportError => NotificationTransportError::SAFE_MESSAGE,
+    NotificationTimeoutError => NotificationTimeoutError::SAFE_MESSAGE,
+    NotificationRejectedError => NotificationRejectedError::SAFE_MESSAGE,
+    NotificationInvalidResponseError => NotificationInvalidResponseError::SAFE_MESSAGE
   }.freeze
 
   def self.for(error)
     case error
     when MarketDataError
-      return "Market data request failed with HTTP status #{error.status}" if error.class == MarketDataHttpError
+      return MarketDataHttpError.safe_message(status: error.status) if error.class == MarketDataHttpError
 
       MARKET_REASONS.fetch(error.class, "Market data failed")
     when NotificationError
-      return "Notification request failed with HTTP status #{error.status}" if error.class == NotificationHttpError
+      return NotificationHttpError.safe_message(status: error.status) if error.class == NotificationHttpError
 
       NOTIFICATION_REASONS.fetch(error.class, "Notification failed")
     else
