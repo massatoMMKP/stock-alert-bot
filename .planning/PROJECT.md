@@ -25,12 +25,12 @@ Reliably notify the user when a configured asset target is reached, without coup
 - ✓ Keep the `BrapiProvider` specification free of duplicated default HTTP response setup while preserving request and error behavior — validated in Phase 1: BRAPI Spec Baseline
 - ✓ Configure exactly one percentage or absolute-price target per stock and evaluate both through one deterministic `BigDecimal` policy — validated in Phase 2: Target Semantics and Input Validation
 - ✓ Validate the complete YAML watchlist with contextual errors before credentials, providers, or external requests are reached — validated in Phase 2: Target Semantics and Input Validation
+- ✓ Normalize market-data and notification failures behind safe provider-independent errors with bounded retry/timeout policy — validated in Phase 3: Stable Integration Errors and Transport Policy
+- ✓ Run the watchlist through a testable sequential `MonitorStocks` workflow with explicit outcomes and reconciled totals — validated in Phase 4: Multi-Stock Orchestration
+- ✓ Continue after known per-stock quote or delivery failures while leaving unexpected errors visible — validated in Phase 4: Multi-Stock Orchestration
 
 ### Active
 
-- [ ] Extract multi-stock orchestration from `bin/bot` into a testable `MonitorStocks` use case
-- [ ] Isolate operational failure per asset so one failed lookup does not stop remaining checks
-- [ ] Normalize BRAPI transport, HTTP, schema, and parsing failures behind provider-independent market-data errors
 - [ ] Run monitoring periodically at a configurable interval while respecting provider limits
 - [ ] Prevent repeated notifications for a target already reported, including a defined restart policy
 - [ ] Add sufficient observability for unattended operation without exposing credentials
@@ -47,15 +47,16 @@ Reliably notify the user when a configured asset target is reached, without coup
 ## Context
 
 - The repository is a brownfield Ruby 3.4.1 project using RSpec 3.13.2, Bundler 2.6.6, and standard-library `Net::HTTP`, `JSON`, and `YAML`.
-- `bin/bot` is the current composition root and performs a single synchronous pass over configured stocks before exiting.
+- `bin/bot` is the composition root and delegates one synchronous watchlist pass to `MonitorStocks` before exiting.
 - The architecture separates domain, use-case, and infrastructure concerns and uses dependency injection plus provider contracts for external services.
+- Provider-independent operational errors and their credential-safe presentation policy live in `lib/application/operational_errors.rb`; adapters raise them and `MonitorStocks` handles only their two error roots.
 - BRAPI and Telegram integrations are operational and covered by unit tests with injected HTTP doubles.
 - Percentage and absolute-price targets now share one domain predicate and one live use-case path, with explicit two-decimal half-up semantics.
 - YAML configuration is fully validated before credentials or provider construction; valid entries may proceed alongside ordered contextual entry errors.
-- A failure in BRAPI, Telegram, YAML parsing, or configuration currently escapes the stock loop and stops later assets.
+- Known BRAPI and Telegram failures are normalized and isolated per stock; unexpected defects still stop the run, and no final summary is printed after such an abort.
 - The application has no persisted notification state, scheduling, structured logging, CI configuration, tracked README, tracked `.gitignore`, or pinned Ruby version.
 - GSD replaces Linear as the source of truth for project planning. Work is represented by requirements, roadmap phases, phase plans, state, and verification artifacts under `.planning/`.
-- Phases 1 and 2 are complete; the next active phase stabilizes provider-independent integration errors and finite transport policy.
+- Phases 1 through 4 are complete; the next active phase defines operational logging, exit semantics, and repository delivery foundations.
 
 ## Constraints
 
@@ -102,4 +103,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-28 after Phase 2 completion*
+*Last updated: 2026-12-29 after Phase 4 completion*

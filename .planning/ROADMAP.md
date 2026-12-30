@@ -13,7 +13,7 @@ This milestone evolves the existing one-shot Ruby bot into a reliable unattended
 - [x] **Phase 1: BRAPI Spec Baseline** - Remove duplicated HTTP setup from the provider specs without changing production behavior. (completed 2026-12-18)
 - [x] **Phase 2: Target Semantics and Input Validation** - Make percentage and absolute targets precise, exclusive, validated, and deterministic. (completed 2026-12-20)
 - [x] **Phase 3: Stable Integration Errors and Transport Policy** - Hide provider-specific failures behind stable contracts with bounded HTTP behavior. (completed 2026-12-28)
-- [ ] **Phase 4: Multi-Stock Orchestration** - Run every configured stock sequentially with explicit outcomes and narrow failure isolation.
+- [x] **Phase 4: Multi-Stock Orchestration** - Run every configured stock sequentially with explicit outcomes and narrow failure isolation. (completed 2026-12-28)
 - [ ] **Phase 5: Operational Contract and Repository Foundations** - Make runs observable, automatable, reproducible, and safe to contribute to.
 - [ ] **Phase 6: Durable Alert Idempotency** - Suppress repeated alerts across restarts and re-arm only after a below-target observation.
 - [ ] **Phase 7: Quota-Aware Periodic Operation** - Run the bounded one-shot command from an external scheduler without overlapping executions.
@@ -116,7 +116,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7.
 | 1. BRAPI Spec Baseline | 1/1 | Complete | 2026-12-18 |
 | 2. Target Semantics and Input Validation | 3/3 | Complete   | 2026-12-20 |
 | 3. Stable Integration Errors and Transport Policy | 3/3 | Complete   | 2026-12-28 |
-| 4. Multi-Stock Orchestration | 0/3 | Planned    |  |
+| 4. Multi-Stock Orchestration | 3/3 | Complete   | 2026-12-28 |
 | 5. Operational Contract and Repository Foundations | 0/TBD | Not started | - |
 | 6. Durable Alert Idempotency | 0/TBD | Not started | - |
 | 7. Quota-Aware Periodic Operation | 0/TBD | Not started | - |
