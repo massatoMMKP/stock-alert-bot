@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready_to_execute
-stopped_at: Phase 5 planned — ready to execute
+status: in_progress
+stopped_at: Phase 5 implementation complete locally — CI and branch protection pending
 last_updated: "2027-01-01T23:11:56.226Z"
 last_activity: 2027-01-01 -- Phase 5 planning complete
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 13
   percent: 57
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-12-17)
 ## Current Position
 
 Phase: 5
-Plan: 0 of 3 completed
-Status: Ready to execute
-Last activity: 2027-01-01 -- Phase 5 planning complete
+Plan: 3 of 3 implemented locally
+Status: Awaiting GitHub CI and branch-protection resolution
+Last activity: 2027-01-02 -- Phase 5 implementation verified locally
 
 Progress: [██████░░░░] 57% (4 of 7 phases complete)
 
@@ -79,6 +79,7 @@ None yet.
 
 - Phase 7 planning requires the deployment host/scheduler and active BRAPI quota before setting cadence and paths.
 - Runtime or dependency version changes require separate explicit approval and full-suite verification.
+- Phase 5: main has no repository branch protection or rulesets; required CI enforcement requires separate authorization. Actual PR CI is not yet verified.
 
 ### Quick Tasks Completed
 
@@ -103,5 +104,5 @@ Items acknowledged and carried forward from initial scoping:
 ## Session Continuity
 
 Last session: 2026-12-31
-Stopped at: Phase 5 planned — ready to execute
-Resume file: .planning/phases/05-operational-contract-and-repository-foundations/05-01-PLAN.md
+Stopped at: Phase 5 implementation complete locally — CI and branch protection pending
+Resume file: .planning/phases/05-operational-contract-and-repository-foundations/05-02-SUMMARY.md
