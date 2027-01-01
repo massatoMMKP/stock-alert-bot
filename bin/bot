@@ -11,6 +11,18 @@ require_relative "../lib/infrastructure/notifications/notification_service"
 require_relative "../lib/infrastructure/notifications/telegram_provider"
 
 module StockAlertBot
+  CONFIGURATION_REASONS = {
+    "must be a mapping" => "Entry must be a mapping",
+    "is required" => "Required field is missing",
+    "must be a YAML string" => "Value must be a YAML string",
+    "invalid format; expected four letters followed by one or two digits" => "Invalid ticker format",
+    "purchase_price and target_percentage must be provided together" => "Purchase price and target percentage must be provided together",
+    "exactly one target type must be configured" => "Exactly one target type is required",
+    "must be a YAML numeric value" => "Value must be numeric",
+    "must be finite" => "Value must be finite",
+    "must be greater than zero" => "Value must be greater than zero"
+  }.freeze
+
   module_function
 
   def execute(runner: -> { run }, warning: ->(message) { warn(message) })
@@ -40,7 +52,8 @@ module StockAlertBot
     result.errors.each do |error|
       fields = %w[item ticker target purchase_price target_percentage target_price]
       field = fields.include?(error.field) ? error.field : "item"
-      warning.call(event("configuration_entry_error", code: "invalid_entry", message: "Invalid stock configuration entry", item: error.item, field: field))
+      message = CONFIGURATION_REASONS.fetch(error.reason, "Invalid stock configuration entry")
+      warning.call(event("configuration_entry_error", code: "invalid_entry", message: message, item: error.item, field: field))
     end
 
     begin

@@ -6,6 +6,7 @@ require_relative "../../lib/use_cases/check_stock_target"
 require_relative "../../lib/use_cases/monitor_stocks"
 require_relative "../../lib/infrastructure/notifications/notification_service"
 require_relative "../../lib/infrastructure/notifications/telegram_provider"
+load File.expand_path("../../bin/bot", __dir__)
 
 RSpec.describe "bin/bot" do
   before do
@@ -20,7 +21,6 @@ RSpec.describe "bin/bot" do
     allow(CheckStockTarget).to receive(:new).and_return(double("CheckStockTarget"))
     allow(ENV).to receive(:fetch).and_return("test-value")
 
-    load File.expand_path("../../bin/bot", __dir__)
   end
 
   describe ".run" do
@@ -42,6 +42,7 @@ RSpec.describe "bin/bot" do
       status = StockAlertBot.run(env: { "TELEGRAM_BOT_TOKEN" => "fake", "TELEGRAM_CHAT_ID" => "fake", "BRAPI_TOKEN" => "fake" }, warning: ->(line) { warnings << line }, output: ->(_line) {})
       expect(status).to eq(1)
       expect(JSON.parse(warnings.fetch(0))).to include("item" => 2, "field" => "ticker")
+      expect(JSON.parse(warnings.fetch(0)).fetch("message")).to eq("Invalid ticker format")
       expect(warnings.join).not_to include("secret-path", "secret-token")
     end
 
