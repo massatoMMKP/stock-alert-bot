@@ -24,6 +24,25 @@ RSpec.describe "bin/bot" do
   end
 
   describe ".run" do
+    it "emits timestamped JSON and exits 1 for a completed failed run" do
+      stock = instance_double(Stock, ticker: "PETR4")
+      result = StockConfig::Result.new(stocks: [stock], errors: [])
+      allow(StockConfig).to receive(:new).and_return(instance_double(StockConfig, load: result))
+      checker = double("CheckStockTarget")
+      allow(checker).to receive(:call).and_raise(MarketDataTimeoutError)
+      allow(CheckStockTarget).to receive(:new).and_return(checker)
+      lines = []
+
+      status = StockAlertBot.run(env: { "TELEGRAM_BOT_TOKEN" => "fake-token", "TELEGRAM_CHAT_ID" => "fake-chat", "BRAPI_TOKEN" => "fake-brapi" }, output: ->(line) { lines << line })
+
+      events = lines.map { |line| JSON.parse(line) }
+      expect(status).to eq(1)
+      expect(events.map { |event| event.fetch("event") }).to eq(%w[stock_outcome summary])
+      expect(events.first).to include("ticker" => "PETR4", "status" => "quote_failed", "code" => "market_data_timeout")
+      expect(events).to all(include("timestamp" => match(/Z\z/)))
+      expect(lines.join).not_to include("fake-token", "fake-chat", "fake-brapi")
+    end
+
     let(:config_path) { "/tmp/stocks.yml" }
     let(:stock_config_class) { class_double(StockConfig) }
     let(:telegram_provider_class) { class_double(TelegramProvider) }
@@ -108,15 +127,14 @@ RSpec.describe "bin/bot" do
         monitor_class: monitor_class
       )
 
-      expect(status).to eq(0)
-      expect(events).to eq([
-        :configuration_loaded,
-        [:warning, "first error"],
-        [:warning, "second error"],
-        [:output, "PETR4: below target"],
-        [:output, "WEGE3: below target"],
-        [:output, "Summary: checked=2 alerted=0 suppressed=0 below_target=2 failed=0"]
-      ])
+      expect(status).to eq(1)
+      expect(events.first).to eq(:configuration_loaded)
+      parsed = events.drop(1).map { |channel, line| [channel, JSON.parse(line)] }
+      expect(parsed.map(&:first)).to eq([:warning, :warning, :output, :output, :output])
+      expect(parsed.map { |_, event| event.fetch("event") }).to eq(%w[configuration_entry_error configuration_entry_error stock_outcome stock_outcome summary])
+      expect(parsed[2][1]).to include("ticker" => "PETR4", "status" => "below_target")
+      expect(parsed[3][1]).to include("ticker" => "WEGE3", "status" => "below_target")
+      expect(parsed.last[1]).to include("checked" => 2, "failed" => 0)
     end
 
     it "prints all five safe outcomes and exact completed totals" do
@@ -162,15 +180,10 @@ RSpec.describe "bin/bot" do
         monitor_class: monitor_class
       )
 
-      expect(status).to eq(0)
-      expect(output_lines).to eq([
-        "PETR4: below target",
-        "VALE3: alert sent",
-        "WEGE3: already alerted",
-        "ITUB4: quote failed - Market data request timed out",
-        "BBDC4: delivery failed - Notification was rejected",
-        "Summary: checked=5 alerted=1 suppressed=1 below_target=1 failed=2"
-      ])
+      expect(status).to eq(1)
+      events = output_lines.map { |line| JSON.parse(line) }
+      expect(events.first(5).map { |event| event.fetch("status") }).to eq(statuses.map(&:to_s))
+      expect(events.last).to include("event" => "summary", "checked" => 5, "alerted" => 1, "suppressed" => 1, "below_target" => 1, "failed" => 2)
       expect(output_lines.join).not_to include("fake-token", "fake-chat", "fake-brapi")
     end
 
@@ -209,7 +222,8 @@ RSpec.describe "bin/bot" do
         )
       end.to raise_error(RuntimeError, "unexpected failure")
 
-      expect(output_lines).to eq(["PETR4: alert sent"])
+      expect(output_lines.length).to eq(1)
+      expect(JSON.parse(output_lines.first)).to include("ticker" => "PETR4", "status" => "alerted")
     end
 
     it "uses the real monitor to continue after a known failure" do
@@ -231,12 +245,11 @@ RSpec.describe "bin/bot" do
         output: ->(line) { lines << line }
       )
 
-      expect(status).to eq(0)
-      expect(lines).to eq([
-        "PETR4: quote failed - Market data request timed out",
-        "VALE3: alert sent",
-        "Summary: checked=2 alerted=1 suppressed=0 below_target=0 failed=1"
-      ])
+      expect(status).to eq(1)
+      events = lines.map { |line| JSON.parse(line) }
+      expect(events[0]).to include("ticker" => "PETR4", "status" => "quote_failed", "code" => "market_data_timeout")
+      expect(events[1]).to include("ticker" => "VALE3", "status" => "alerted")
+      expect(events[2]).to include("event" => "summary", "checked" => 2, "failed" => 1)
     end
 
     it "reports an expected fatal configuration error before credentials or providers" do
@@ -264,9 +277,9 @@ RSpec.describe "bin/bot" do
           market_data_service_class: market_data_service_class,
           use_case_class: use_case_class
         )
-      end.to output("clean configuration failure\n").to_stderr
+      end.to output(/"code":"invalid_configuration"/).to_stderr
 
-      expect(status).to eq(1)
+      expect(status).to eq(2)
     end
 
     it "does not swallow unexpected programming errors" do
