@@ -1,4 +1,6 @@
 require "spec_helper"
+require "open3"
+require "rbconfig"
 require_relative "../../lib/infrastructure/stock_config"
 require_relative "../../lib/infrastructure/market_data/market_data_service"
 require_relative "../../lib/infrastructure/market_data/brapi_provider"
@@ -9,6 +11,23 @@ require_relative "../../lib/infrastructure/notifications/telegram_provider"
 load File.expand_path("../../bin/bot", __dir__)
 
 RSpec.describe "bin/bot" do
+  it "returns exit 2 from the real executable when credentials are missing" do
+    environment = { "BRAPI_TOKEN" => nil, "TELEGRAM_BOT_TOKEN" => nil, "TELEGRAM_CHAT_ID" => nil }
+    stdout, stderr, status = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../bin/bot", __dir__))
+    expect(status.exitstatus).to eq(2)
+    expect(stdout).to be_empty
+    expect(JSON.parse(stderr)).to include("event" => "startup_error", "code" => "missing_credentials")
+  end
+
+  it "preserves the process exit code for each execution result" do
+    path = File.expand_path("../../bin/bot", __dir__)
+    [0, 1, 2, 3].each do |expected|
+      script = "load ARGV.fetch(0); exit StockAlertBot.execute(runner: -> { #{expected} })"
+      _, _, status = Open3.capture3(RbConfig.ruby, "-e", script, path)
+      expect(status.exitstatus).to eq(expected)
+    end
+  end
+
   before do
     empty_result = StockConfig::Result.new(stocks: [], errors: [])
     loader = instance_double(StockConfig, load: empty_result)
