@@ -8,7 +8,7 @@ RSpec.describe ImportBoundaries do
     end
 
     it "rejects domain imports of external technologies and infrastructure" do
-      ['require "json"', 'require "net/http"', 'require_relative "../infrastructure/stock_config"'].each do |source|
+      ['require "json"', 'require("net/http")', 'Kernel.require "yaml"', 'require_relative "../infrastructure/stock_config"'].each do |source|
         expect(described_class.violations(source, layer: :domain)).not_to be_empty
       end
     end
@@ -20,6 +20,7 @@ RSpec.describe ImportBoundaries do
 
     it "fails closed for dynamic imports and ignores comments and strings" do
       expect(described_class.violations('require name', layer: :domain)).not_to be_empty
+      expect(described_class.violations('require "#{name}"', layer: :domain)).not_to be_empty
       expect(described_class.violations('# require "json"', layer: :domain)).to be_empty
       expect(described_class.violations('message = "require json"', layer: :domain)).to be_empty
     end

@@ -1,4 +1,6 @@
 /.bundle/
+/.ruby-lsp/
+/.DS_Store
 /vendor/bundle/
 /coverage/
 /tmp/
