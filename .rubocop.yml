@@ -1,0 +1,16 @@
+AllCops:
+  TargetRubyVersion: 3.4
+  NewCops: disable
+  SuggestExtensions: false
+  DisabledByDefault: true
+  Include:
+    - "lib/**/*.rb"
+    - "bin/bot"
+
+Metrics/ClassLength:
+  Enabled: true
+  Max: 130
+
+Metrics/ModuleLength:
+  Enabled: true
+  Max: 130
