@@ -37,7 +37,11 @@ module StockAlertBot
     result = load_configuration(stock_config_class, config_path, warning)
     return 2 unless result
 
-    result.errors.each { |_error| warning.call(event("configuration_entry_error", code: "invalid_entry", message: "Invalid stock configuration entry")) }
+    result.errors.each do |error|
+      fields = %w[item ticker target purchase_price target_percentage target_price]
+      field = fields.include?(error.field) ? error.field : "item"
+      warning.call(event("configuration_entry_error", code: "invalid_entry", message: "Invalid stock configuration entry", item: error.item, field: field))
+    end
 
     begin
       telegram_token = env.fetch("TELEGRAM_BOT_TOKEN")

@@ -31,6 +31,20 @@ RSpec.describe "bin/bot" do
       expect(JSON.parse(warnings.fetch(0))).to include("event" => "startup_error", "code" => "missing_credentials")
     end
 
+    it "identifies a rejected configuration entry without exposing its contents" do
+      stock = instance_double(Stock, ticker: "PETR4")
+      rejected = StockConfig::EntryError.new(path: "secret-path", item: 2, ticker: "secret-token", field: "ticker", reason: "invalid format; expected four letters followed by one or two digits")
+      result = StockConfig::Result.new(stocks: [stock], errors: [rejected])
+      allow(StockConfig).to receive(:new).and_return(instance_double(StockConfig, load: result))
+      checker = double("CheckStockTarget", call: :below_target)
+      allow(CheckStockTarget).to receive(:new).and_return(checker)
+      warnings = []
+      status = StockAlertBot.run(env: { "TELEGRAM_BOT_TOKEN" => "fake", "TELEGRAM_CHAT_ID" => "fake", "BRAPI_TOKEN" => "fake" }, warning: ->(line) { warnings << line }, output: ->(_line) {})
+      expect(status).to eq(1)
+      expect(JSON.parse(warnings.fetch(0))).to include("item" => 2, "field" => "ticker")
+      expect(warnings.join).not_to include("secret-path", "secret-token")
+    end
+
     it "reports unexpected process errors safely and exits with status 3" do
       warnings = []
       status = StockAlertBot.execute(runner: -> { raise "secret-token" }, warning: ->(line) { warnings << line })
@@ -71,8 +85,8 @@ RSpec.describe "bin/bot" do
       events = []
       first_stock = instance_double(Stock, ticker: "PETR4")
       second_stock = instance_double(Stock, ticker: "WEGE3")
-      first_error = double("EntryError", to_s: "first error")
-      second_error = double("EntryError", to_s: "second error")
+      first_error = StockConfig::EntryError.new(item: 1, field: "ticker")
+      second_error = StockConfig::EntryError.new(item: 2, field: "target")
       result = StockConfig::Result.new(
         stocks: [first_stock, second_stock],
         errors: [first_error, second_error]
