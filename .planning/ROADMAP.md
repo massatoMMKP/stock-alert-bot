@@ -80,7 +80,10 @@ This milestone evolves the existing one-shot Ruby bot into a reliable unattended
   3. Local, generated, and secret-bearing files are protected by a tracked ignore policy, and operational output never includes raw authenticated requests or environment contents.
   4. Pull requests automatically run the complete offline RSpec suite and approved dependency/security checks.
   5. Contributor can find the architecture, license, release checks, and operational limitations in repository documentation.
-**Plans**: TBD
+**Plans**: 3 plans
+  - Wave 1: `05-01-PLAN.md` — safe JSON events and process exit contract
+  - Wave 2 *(blocked on Wave 1)*: `05-02-PLAN.md` — pinned Ruby, CI, security and architecture checks
+  - Wave 3 *(blocked on Wave 2)*: `05-03-PLAN.md` — contributor and operational documentation
 
 ### Phase 6: Durable Alert Idempotency
 **Goal**: Users receive one confirmed alert per active ticker-and-target condition across process restarts, with explicit re-arm behavior.
@@ -117,6 +120,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7.
 | 2. Target Semantics and Input Validation | 3/3 | Complete   | 2026-12-20 |
 | 3. Stable Integration Errors and Transport Policy | 3/3 | Complete   | 2026-12-28 |
 | 4. Multi-Stock Orchestration | 3/3 | Complete   | 2026-12-28 |
-| 5. Operational Contract and Repository Foundations | 0/TBD | Not started | - |
+| 5. Operational Contract and Repository Foundations | 0/3 | Ready to execute | - |
 | 6. Durable Alert Idempotency | 0/TBD | Not started | - |
 | 7. Quota-Aware Periodic Operation | 0/TBD | Not started | - |
