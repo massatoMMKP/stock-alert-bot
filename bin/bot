@@ -13,6 +13,14 @@ require_relative "../lib/infrastructure/notifications/telegram_provider"
 module StockAlertBot
   module_function
 
+  def execute(runner: -> { run }, warning: ->(message) { warn(message) })
+    runner.call
+  rescue StandardError => error
+    type = [RuntimeError, ArgumentError, TypeError, NoMethodError, NameError].include?(error.class) ? error.class.name : "StandardError"
+    warning.call(event("unexpected_error", code: "unexpected_error", message: "Unexpected application error", error_type: type))
+    3
+  end
+
   def run(
     config_path: File.expand_path("../config/stocks.yml", __dir__),
     env: ENV,
@@ -94,4 +102,4 @@ module StockAlertBot
   private_class_method :load_configuration, :format_outcome, :format_summary, :event
 end
 
-exit StockAlertBot.run if $PROGRAM_NAME == __FILE__
+exit StockAlertBot.execute if $PROGRAM_NAME == __FILE__

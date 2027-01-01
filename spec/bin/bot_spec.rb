@@ -24,6 +24,21 @@ RSpec.describe "bin/bot" do
   end
 
   describe ".run" do
+    it "returns startup failure for missing credentials without constructing providers" do
+      expect(TelegramProvider).not_to receive(:new)
+      warnings = []
+      expect(StockAlertBot.run(env: {}, warning: ->(line) { warnings << line })).to eq(2)
+      expect(JSON.parse(warnings.fetch(0))).to include("event" => "startup_error", "code" => "missing_credentials")
+    end
+
+    it "reports unexpected process errors safely and exits with status 3" do
+      warnings = []
+      status = StockAlertBot.execute(runner: -> { raise "secret-token" }, warning: ->(line) { warnings << line })
+      expect(status).to eq(3)
+      expect(JSON.parse(warnings.fetch(0))).to include("event" => "unexpected_error", "code" => "unexpected_error")
+      expect(warnings.join).not_to include("secret-token")
+    end
+
     it "emits timestamped JSON and exits 1 for a completed failed run" do
       stock = instance_double(Stock, ticker: "PETR4")
       result = StockConfig::Result.new(stocks: [stock], errors: [])
