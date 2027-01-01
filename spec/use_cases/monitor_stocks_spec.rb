@@ -45,6 +45,7 @@ RSpec.describe MonitorStocks do
 
     expect(report.outcomes.map(&:status)).to eq([:quote_failed, :alerted])
     expect(report.outcomes.first.reason).to eq("Market data request timed out")
+    expect(report.outcomes.first.code).to eq("market_data_timeout")
   end
 
   it "classifies a confirmed notification rejection and continues" do
@@ -56,6 +57,7 @@ RSpec.describe MonitorStocks do
 
     expect(report.outcomes.map(&:status)).to eq([:delivery_failed, :below_target])
     expect(report.outcomes.first.reason).to eq("Notification was rejected")
+    expect(report.outcomes.first.code).to eq("notification_rejected")
   end
 
   [MarketDataError, NotificationError].each do |error_class|
