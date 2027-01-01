@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Run offline tests
+        run: bundle exec rspec
+      - name: Check architecture
+        run: bundle exec archspec check
+      - name: Check class and module size
+        run: bundle exec rubocop lib bin/bot --cache false
+      - name: Audit dependencies with updated advisories
+        run: bundle exec bundle-audit check --update
