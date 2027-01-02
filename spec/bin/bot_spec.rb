@@ -91,6 +91,27 @@ RSpec.describe "bin/bot" do
       expect(warnings.join).not_to include("secret-token")
     end
 
+    it "includes only a known project source location for unexpected errors" do
+      warnings = []
+      runner = -> { Stock.new(ticker: "PETR4") }
+      expect(StockAlertBot.execute(runner: runner, warning: ->(line) { warnings << line })).to eq(3)
+      event = JSON.parse(warnings.fetch(0))
+      expect(event).to include("file" => "lib/domain/stock.rb")
+      expect(event.fetch("line")).to be_a(Integer)
+      expect(event.fetch("line")).to be_positive
+      expect(warnings.join).not_to include(File.expand_path("../..", __dir__))
+    end
+
+    it "omits an untrusted source location and exception text" do
+      warnings = []
+      runner = -> { eval('raise "secret-token"', binding, "/tmp/private-secret.rb", 1) }
+      expect(StockAlertBot.execute(runner: runner, warning: ->(line) { warnings << line })).to eq(3)
+      event = JSON.parse(warnings.fetch(0))
+      expect(event).not_to have_key("file")
+      expect(event).not_to have_key("line")
+      expect(warnings.join).not_to include("secret-token", "private-secret")
+    end
+
     it "emits timestamped JSON and exits 1 for a completed failed run" do
       stock = instance_double(Stock, ticker: "PETR4")
       result = StockConfig::Result.new(stocks: [stock], errors: [])
