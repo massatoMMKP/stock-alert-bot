@@ -1,7 +1,7 @@
 require_relative "../application/operational_errors"
 
 class MonitorStocks
-  Outcome = Struct.new(:stock, :status, :reason, keyword_init: true)
+  Outcome = Struct.new(:stock, :status, :reason, :code, keyword_init: true)
   Report = Struct.new(
     :outcomes, :checked, :alerted, :suppressed, :below_target, :failed,
     keyword_init: true
@@ -56,7 +56,8 @@ class MonitorStocks
     Outcome.new(
       stock: stock,
       status: status,
-      reason: OperationalErrorReason.for(error)
+      reason: OperationalErrorReason.for(error),
+      code: OperationalErrorReason.code_for(error)
     ).freeze
   end
 end

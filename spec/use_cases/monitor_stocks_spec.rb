@@ -7,6 +7,30 @@ RSpec.describe MonitorStocks do
   let(:first_stock) { Stock.new(ticker: "PETR4", target_price: 40) }
   let(:second_stock) { Stock.new(ticker: "VALE3", target_price: 60) }
 
+  it "assigns fixed codes to all known integration failures and unknown subclasses" do
+    cases = {
+      MarketDataTransportError.new => "market_data_transport",
+      MarketDataTimeoutError.new => "market_data_timeout",
+      MarketDataHttpError.new(status: 503) => "market_data_http",
+      MarketDataInvalidResponseError.new => "market_data_invalid_response",
+      UnknownTickerError.new => "unknown_ticker",
+      NotificationTransportError.new => "notification_transport",
+      NotificationTimeoutError.new => "notification_timeout",
+      NotificationHttpError.new(status: 500) => "notification_http",
+      NotificationRejectedError.new => "notification_rejected",
+      NotificationInvalidResponseError.new => "notification_invalid_response",
+      MarketDataError.new("sensitive") => "market_data_error",
+      NotificationError.new("sensitive") => "notification_error"
+    }
+    cases.each do |error, code|
+      checker = double("checker")
+      allow(checker).to receive(:call).and_raise(error)
+      outcome = described_class.new(check_stock_target: checker).call([first_stock]).outcomes.first
+      expect(outcome.code).to eq(code)
+      expect(outcome.reason).not_to include("sensitive")
+    end
+  end
+
   it "checks each stock once in input order and preserves outcome order" do
     checker = double("CheckStockTarget")
     expect(checker).to receive(:call).with(first_stock).ordered.once.and_return(:below_target)
@@ -45,6 +69,7 @@ RSpec.describe MonitorStocks do
 
     expect(report.outcomes.map(&:status)).to eq([:quote_failed, :alerted])
     expect(report.outcomes.first.reason).to eq("Market data request timed out")
+    expect(report.outcomes.first.code).to eq("market_data_timeout")
   end
 
   it "classifies a confirmed notification rejection and continues" do
@@ -56,6 +81,7 @@ RSpec.describe MonitorStocks do
 
     expect(report.outcomes.map(&:status)).to eq([:delivery_failed, :below_target])
     expect(report.outcomes.first.reason).to eq("Notification was rejected")
+    expect(report.outcomes.first.code).to eq("notification_rejected")
   end
 
   [MarketDataError, NotificationError].each do |error_class|

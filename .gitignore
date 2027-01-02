@@ -1,0 +1,14 @@
+/.bundle/
+/.ruby-lsp/
+/.DS_Store
+/vendor/bundle/
+/coverage/
+/tmp/
+/.env
+/.env.*
+!/.env.example
+*.log
+*.pem
+*.key
+/config/*.local.yml
+/state/
