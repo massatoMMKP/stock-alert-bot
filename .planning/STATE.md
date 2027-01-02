@@ -73,7 +73,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ### Pending Todos
 
-None yet.
+- [Simplify composition root and notification wiring](todos/pending/2027-01-02-simplify-composition-root-and-notification-wiring.md) — revisit after Phase 5 is integrated.
 
 ### Blockers/Concerns
 
