@@ -11,6 +11,22 @@ require_relative "../lib/infrastructure/notifications/notification_service"
 require_relative "../lib/infrastructure/notifications/telegram_provider"
 
 module StockAlertBot
+  DIAGNOSTIC_FILES = %w[
+    bin/bot
+    lib/application/operational_errors.rb
+    lib/domain/stock.rb
+    lib/infrastructure/http/net_http_client.rb
+    lib/infrastructure/market_data/brapi_provider.rb
+    lib/infrastructure/market_data/market_data_provider.rb
+    lib/infrastructure/market_data/market_data_service.rb
+    lib/infrastructure/notifications/notification_provider.rb
+    lib/infrastructure/notifications/notification_service.rb
+    lib/infrastructure/notifications/telegram_provider.rb
+    lib/infrastructure/stock_config.rb
+    lib/use_cases/check_stock_target.rb
+    lib/use_cases/monitor_stocks.rb
+  ].freeze
+
   CONFIGURATION_REASONS = {
     "must be a mapping" => "Entry must be a mapping",
     "is required" => "Required field is missing",
@@ -29,7 +45,9 @@ module StockAlertBot
     runner.call
   rescue StandardError => error
     type = [RuntimeError, ArgumentError, TypeError, NoMethodError, NameError].include?(error.class) ? error.class.name : "StandardError"
-    warning.call(event("unexpected_error", code: "unexpected_error", message: "Unexpected application error", error_type: type))
+    fields = { code: "unexpected_error", message: "Unexpected application error", error_type: type }
+    fields.merge!(safe_error_location(error))
+    warning.call(event("unexpected_error", **fields))
     3
   end
 
@@ -122,7 +140,17 @@ module StockAlertBot
     JSON.generate({ event: name, timestamp: Time.now.utc.iso8601 }.merge(fields))
   end
 
-  private_class_method :load_configuration, :format_outcome, :format_summary, :event
+  def safe_error_location(error)
+    location = error.backtrace_locations&.first
+    return {} unless location && location.absolute_path && location.lineno.positive?
+
+    root = File.expand_path("..", __dir__)
+    path = File.expand_path(location.absolute_path)
+    file = DIAGNOSTIC_FILES.find { |candidate| File.join(root, candidate) == path }
+    file ? { file: file, line: location.lineno } : {}
+  end
+
+  private_class_method :load_configuration, :format_outcome, :format_summary, :event, :safe_error_location
 end
 
 exit StockAlertBot.execute if $PROGRAM_NAME == __FILE__
