@@ -1,5 +1,7 @@
 #!/usr/bin/env ruby
 
+require "json"
+require "time"
 require_relative "../lib/infrastructure/stock_config"
 require_relative "../lib/infrastructure/market_data/market_data_service"
 require_relative "../lib/infrastructure/market_data/brapi_provider"
@@ -9,7 +11,45 @@ require_relative "../lib/infrastructure/notifications/notification_service"
 require_relative "../lib/infrastructure/notifications/telegram_provider"
 
 module StockAlertBot
+  DIAGNOSTIC_FILES = %w[
+    bin/bot
+    lib/application/operational_errors.rb
+    lib/domain/stock.rb
+    lib/infrastructure/http/net_http_client.rb
+    lib/infrastructure/market_data/brapi_provider.rb
+    lib/infrastructure/market_data/market_data_provider.rb
+    lib/infrastructure/market_data/market_data_service.rb
+    lib/infrastructure/notifications/notification_provider.rb
+    lib/infrastructure/notifications/notification_service.rb
+    lib/infrastructure/notifications/telegram_provider.rb
+    lib/infrastructure/stock_config.rb
+    lib/use_cases/check_stock_target.rb
+    lib/use_cases/monitor_stocks.rb
+  ].freeze
+
+  CONFIGURATION_REASONS = {
+    "must be a mapping" => "Entry must be a mapping",
+    "is required" => "Required field is missing",
+    "must be a YAML string" => "Value must be a YAML string",
+    "invalid format; expected four letters followed by one or two digits" => "Invalid ticker format",
+    "purchase_price and target_percentage must be provided together" => "Purchase price and target percentage must be provided together",
+    "exactly one target type must be configured" => "Exactly one target type is required",
+    "must be a YAML numeric value" => "Value must be numeric",
+    "must be finite" => "Value must be finite",
+    "must be greater than zero" => "Value must be greater than zero"
+  }.freeze
+
   module_function
+
+  def execute(runner: -> { run }, warning: ->(message) { warn(message) })
+    runner.call
+  rescue StandardError => error
+    type = [RuntimeError, ArgumentError, TypeError, NoMethodError, NameError].include?(error.class) ? error.class.name : "StandardError"
+    fields = { code: "unexpected_error", message: "Unexpected application error", error_type: type }
+    fields.merge!(safe_error_location(error))
+    warning.call(event("unexpected_error", **fields))
+    3
+  end
 
   def run(
     config_path: File.expand_path("../config/stocks.yml", __dir__),
@@ -25,20 +65,34 @@ module StockAlertBot
     monitor_class: MonitorStocks
   )
     result = load_configuration(stock_config_class, config_path, warning)
-    return 1 unless result
+    return 2 unless result
 
-    result.errors.each { |error| warning.call(error.to_s) }
+    result.errors.each do |error|
+      fields = %w[item ticker target purchase_price target_percentage target_price]
+      field = fields.include?(error.field) ? error.field : "item"
+      message = CONFIGURATION_REASONS.fetch(error.reason, "Invalid stock configuration entry")
+      warning.call(event("configuration_entry_error", code: "invalid_entry", message: message, item: error.item, field: field))
+    end
+
+    begin
+      telegram_token = env.fetch("TELEGRAM_BOT_TOKEN")
+      chat_id = env.fetch("TELEGRAM_CHAT_ID")
+      brapi_token = env.fetch("BRAPI_TOKEN")
+    rescue KeyError
+      warning.call(event("startup_error", code: "missing_credentials", message: "Required credentials are missing"))
+      return 2
+    end
 
     notifier = notification_service_class.new(
       provider: telegram_provider_class.new(
-        token: env.fetch("TELEGRAM_BOT_TOKEN"),
-        chat_id: env.fetch("TELEGRAM_CHAT_ID")
+        token: telegram_token,
+        chat_id: chat_id
       )
     )
     use_case = use_case_class.new(
       market_data: market_data_service_class.new(
         provider: brapi_provider_class.new(
-          token: env.fetch("BRAPI_TOKEN")
+          token: brapi_token
         )
       ),
       notifier: notifier
@@ -51,36 +105,52 @@ module StockAlertBot
     report = monitor.call(result.stocks)
     output.call(format_summary(report))
 
-    0
+    report.failed.positive? || !result.errors.empty? ? 1 : 0
   end
 
   def load_configuration(stock_config_class, config_path, warning)
     stock_config_class.new(path: config_path).load
   rescue StockConfig::ConfigurationError => error
-    warning.call(error.message)
+    code, message = case error
+                    when StockConfig::MissingFileError then ["configuration_not_found", "Configuration file not found"]
+                    when StockConfig::InvalidYamlError then ["invalid_yaml", "Configuration YAML is invalid"]
+                    when StockConfig::NoValidStocksError then ["no_valid_stocks", "No valid stocks configured"]
+                    else ["invalid_configuration", "Unable to load valid stock configuration"]
+                    end
+    warning.call(event("startup_error", code: code, message: message))
     nil
   end
 
   def format_outcome(outcome)
-    ticker = outcome.stock.ticker
-
-    case outcome.status
-    when :below_target then "#{ticker}: below target"
-    when :alerted then "#{ticker}: alert sent"
-    when :already_alerted then "#{ticker}: already alerted"
-    when :quote_failed then "#{ticker}: quote failed - #{outcome.reason}"
-    when :delivery_failed then "#{ticker}: delivery failed - #{outcome.reason}"
-    else raise ArgumentError, "Unexpected stock outcome: #{outcome.status.inspect}"
+    unless [:below_target, :alerted, :already_alerted, :quote_failed, :delivery_failed].include?(outcome.status)
+      raise ArgumentError, "Unexpected stock outcome"
     end
+
+    fields = { ticker: outcome.stock.ticker, status: outcome.status }
+    fields.merge!(code: outcome.code, message: outcome.reason) if outcome.code
+    event("stock_outcome", **fields)
   end
 
   def format_summary(report)
-    "Summary: checked=#{report.checked} alerted=#{report.alerted} " \
-      "suppressed=#{report.suppressed} below_target=#{report.below_target} " \
-      "failed=#{report.failed}"
+    event("summary", checked: report.checked, alerted: report.alerted,
+          suppressed: report.suppressed, below_target: report.below_target, failed: report.failed)
   end
 
-  private_class_method :load_configuration, :format_outcome, :format_summary
+  def event(name, **fields)
+    JSON.generate({ event: name, timestamp: Time.now.utc.iso8601 }.merge(fields))
+  end
+
+  def safe_error_location(error)
+    location = error.backtrace_locations&.first
+    return {} unless location && location.absolute_path && location.lineno.positive?
+
+    root = File.expand_path("..", __dir__)
+    path = File.expand_path(location.absolute_path)
+    file = DIAGNOSTIC_FILES.find { |candidate| File.join(root, candidate) == path }
+    file ? { file: file, line: location.lineno } : {}
+  end
+
+  private_class_method :load_configuration, :format_outcome, :format_summary, :event, :safe_error_location
 end
 
-exit StockAlertBot.run if $PROGRAM_NAME == __FILE__
+exit StockAlertBot.execute if $PROGRAM_NAME == __FILE__

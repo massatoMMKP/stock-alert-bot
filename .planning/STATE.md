@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: ready_to_execute
-stopped_at: Phase 5 planned — ready to execute
+status: in_progress
+stopped_at: Phase 5 checks passed and main protection configured — PR review pending
 last_updated: "2027-01-01T23:11:56.226Z"
 last_activity: 2027-01-01 -- Phase 5 planning complete
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 13
   percent: 57
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-12-17)
 ## Current Position
 
 Phase: 5
-Plan: 0 of 3 completed
-Status: Ready to execute
-Last activity: 2027-01-01 -- Phase 5 planning complete
+Plan: 3 of 3 implemented locally
+Status: Awaiting PR review
+Last activity: 2027-01-02 -- Phase 5 implementation verified locally
 
 Progress: [██████░░░░] 57% (4 of 7 phases complete)
 
@@ -73,12 +73,13 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 
 ### Pending Todos
 
-None yet.
+- [Align operational error codes and safe messages](todos/pending/2027-01-02-align-operational-error-codes-and-messages.md) — follow up after Phase 5.
 
 ### Blockers/Concerns
 
 - Phase 7 planning requires the deployment host/scheduler and active BRAPI quota before setting cadence and paths.
 - Runtime or dependency version changes require separate explicit approval and full-suite verification.
+- Phase 5: main requires the four CI checks for all users; PR review and merge remain pending.
 
 ### Quick Tasks Completed
 
@@ -90,6 +91,7 @@ None yet.
 | 261230-ww1 | Move operational error contract to application and extract monitor report | 2026-12-30 | 171d40f | [261230-ww1-address-pr-10-review-move-normalized-err](./quick/261230-ww1-address-pr-10-review-move-normalized-err/) |
 | 261231-0c3 | Deduplicate safe operational error messages | 2026-12-31 | 166f004 | [261231-0c3-deduplicate-safe-operational-error-messa](./quick/261231-0c3-deduplicate-safe-operational-error-messa/) |
 | 270102-1kj | Require separate CI checks by responsibility | 2027-01-02 | ee14e20 | [270102-1kj-require-separate-ci-checks-by-responsibi](./quick/270102-1kj-require-separate-ci-checks-by-responsibi/) |
+| 270102-2ks | Improve safe configuration and error locations | 2027-01-02 | 669fbd6 | [270102-2ks-improve-safe-configuration-and-error-loc](./quick/270102-2ks-improve-safe-configuration-and-error-loc/) |
 
 ## Deferred Items
 
@@ -104,5 +106,5 @@ Items acknowledged and carried forward from initial scoping:
 ## Session Continuity
 
 Last session: 2026-12-31
-Stopped at: Phase 5 planned — ready to execute
-Resume file: .planning/phases/05-operational-contract-and-repository-foundations/05-01-PLAN.md
+Stopped at: Phase 5 checks passed and main protection configured — PR review pending
+Resume file: .planning/phases/05-operational-contract-and-repository-foundations/05-02-SUMMARY.md
