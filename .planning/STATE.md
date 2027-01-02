@@ -89,6 +89,7 @@ None yet.
 | 261228-vvp | Normalize `Net::HTTPBadResponse` in both providers without retry | 2026-12-28 | f7bd658 | [261228-vvp-normalize-net-httpbadresponse-in-both-pr](./quick/261228-vvp-normalize-net-httpbadresponse-in-both-pr/) |
 | 261230-ww1 | Move operational error contract to application and extract monitor report | 2026-12-30 | 171d40f | [261230-ww1-address-pr-10-review-move-normalized-err](./quick/261230-ww1-address-pr-10-review-move-normalized-err/) |
 | 261231-0c3 | Deduplicate safe operational error messages | 2026-12-31 | 166f004 | [261231-0c3-deduplicate-safe-operational-error-messa](./quick/261231-0c3-deduplicate-safe-operational-error-messa/) |
+| 270102-1kj | Require separate CI checks by responsibility | 2027-01-02 | ee14e20 | [270102-1kj-require-separate-ci-checks-by-responsibi](./quick/270102-1kj-require-separate-ci-checks-by-responsibi/) |
 
 ## Deferred Items
 
