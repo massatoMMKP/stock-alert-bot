@@ -54,7 +54,7 @@ Each line is one JSON object with `event` and a UTC ISO 8601 `timestamp`. Stock 
 
 Stock statuses are `below_target`, `alerted`, `already_alerted`, `quote_failed`, and `delivery_failed`. Failed outcomes include a stable `code` and safe `message`. Codes are `market_data_transport`, `market_data_timeout`, `market_data_http`, `market_data_invalid_response`, `unknown_ticker`, `market_data_error`, `notification_transport`, `notification_timeout`, `notification_http`, `notification_rejected`, `notification_invalid_response`, and `notification_error`.
 
-`configuration_entry_error` contains `code`, `message`, `item` and `field`. `startup_error` has code `invalid_configuration` or `missing_credentials`. `unexpected_error` has code `unexpected_error` and a safe `error_type`. Messages do not contain raw requests, credentials or arbitrary exception text. The summary counts checked stocks, not rejected configuration entries.
+`configuration_entry_error` contains `code`, `message`, `item` and `field`. `startup_error` has code `configuration_not_found`, `invalid_yaml`, `no_valid_stocks`, `invalid_configuration` or `missing_credentials`. `unexpected_error` has code `unexpected_error` and a safe `error_type`. When its first stack location is a known project source file, it also includes `file` (a relative path) and `line`; otherwise both are omitted. The source-file allowlist in `bin/bot` must be updated when adding new files whose locations should be reported. Messages do not contain raw requests, credentials or arbitrary exception text. The summary counts checked stocks, not rejected configuration entries.
 
 | Exit | Meaning |
 | --- | --- |
