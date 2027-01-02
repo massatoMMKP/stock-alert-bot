@@ -69,6 +69,7 @@ Reliably notify the user when a configured asset target is reached, without coup
 - **Git delivery**: Before starting any task or creating its branch, switch to `main` and run `git pull --ff-only origin main`; proceed only after the pull succeeds, then create a task-specific branch from that updated `main`. Commit each completed GREEN/REFACTOR increment with an English Conventional Commit message, then push and open a pull request after verification — never implement directly on `main` or branch from stale/previous-task work.
 - **Security**: Never store or expose BRAPI or Telegram credentials in code, planning artifacts, logs, tests, or Git history.
 - **Testing**: Unit tests must not call real external APIs; behavior changes require tests and the complete suite must pass before a change is considered ready. Before opening a pull request, explicitly report required manual tests and wait for their result, or explicitly state that no manual test is required.
+- **CI visibility**: When creating or modifying CI, use separately named jobs/checks for each distinct responsibility (for example tests, architecture, lint/metrics, and dependency auditing), so each result and failure is visible on the pull request without opening a combined job log. Keep required branch-protection checks aligned with the actual job names; obtain separate authorization before changing branch protection.
 - **Simplicity**: Apply Clean Code, SOLID, DRY, KISS, and YAGNI pragmatically — abstractions must solve an observed problem.
 
 ## Key Decisions
