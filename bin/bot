@@ -93,7 +93,13 @@ module StockAlertBot
   def load_configuration(stock_config_class, config_path, warning)
     stock_config_class.new(path: config_path).load
   rescue StockConfig::ConfigurationError => error
-    warning.call(event("startup_error", code: "invalid_configuration", message: "Unable to load valid stock configuration"))
+    code, message = case error
+                    when StockConfig::MissingFileError then ["configuration_not_found", "Configuration file not found"]
+                    when StockConfig::InvalidYamlError then ["invalid_yaml", "Configuration YAML is invalid"]
+                    when StockConfig::NoValidStocksError then ["no_valid_stocks", "No valid stocks configured"]
+                    else ["invalid_configuration", "Unable to load valid stock configuration"]
+                    end
+    warning.call(event("startup_error", code: code, message: message))
     nil
   end
 
