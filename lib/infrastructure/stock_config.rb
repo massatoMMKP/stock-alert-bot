@@ -4,6 +4,9 @@ require_relative "../domain/stock"
 
 class StockConfig
   class ConfigurationError < StandardError; end
+  class MissingFileError < ConfigurationError; end
+  class InvalidYamlError < ConfigurationError; end
+  class NoValidStocksError < ConfigurationError; end
 
   Result = Struct.new(:stocks, :errors, keyword_init: true)
   EntryError = Struct.new(:path, :item, :ticker, :field, :reason, keyword_init: true) do
@@ -30,7 +33,7 @@ class StockConfig
     end
 
     if stocks.empty?
-      raise ConfigurationError, "#{@path}: no valid stocks configured"
+      raise NoValidStocksError, "#{@path}: no valid stocks configured"
     end
 
     Result.new(stocks: stocks.freeze, errors: errors.freeze).freeze
@@ -45,7 +48,9 @@ class StockConfig
   rescue Psych::DisallowedClass
     raise ConfigurationError, "#{@path}: custom objects are not allowed"
   rescue Psych::SyntaxError
-    raise ConfigurationError, "#{@path}: invalid YAML"
+    raise InvalidYamlError, "#{@path}: invalid YAML"
+  rescue Errno::ENOENT
+    raise MissingFileError, "#{@path}: unable to read configuration"
   rescue SystemCallError
     raise ConfigurationError, "#{@path}: unable to read configuration"
   end

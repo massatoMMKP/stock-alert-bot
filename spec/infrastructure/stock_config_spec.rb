@@ -20,6 +20,19 @@ RSpec.describe StockConfig do
       file.flush
     end
 
+    it "classifies a missing configuration file without changing the existing error contract" do
+      missing = described_class.new(path: "#{file.path}.missing")
+      expect { missing.load }.to raise_error(StockConfig::MissingFileError)
+    end
+
+    it "classifies invalid YAML and a configuration with no valid stocks separately" do
+      write_config("stocks: [")
+      expect { stock_config.load }.to raise_error(StockConfig::InvalidYamlError)
+
+      write_config("stocks: []")
+      expect { stock_config.load }.to raise_error(StockConfig::NoValidStocksError)
+    end
+
     it "loads and normalizes percentage and absolute targets" do
       write_config(<<~YAML)
         stocks:

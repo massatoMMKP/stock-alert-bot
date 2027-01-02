@@ -93,6 +93,29 @@ class NotificationInvalidResponseError < NotificationError
 end
 
 module OperationalErrorReason
+  CODES = {
+    MarketDataTransportError => "market_data_transport",
+    MarketDataTimeoutError => "market_data_timeout",
+    MarketDataHttpError => "market_data_http",
+    MarketDataInvalidResponseError => "market_data_invalid_response",
+    UnknownTickerError => "unknown_ticker",
+    NotificationTransportError => "notification_transport",
+    NotificationTimeoutError => "notification_timeout",
+    NotificationHttpError => "notification_http",
+    NotificationRejectedError => "notification_rejected",
+    NotificationInvalidResponseError => "notification_invalid_response"
+  }.freeze
+
+  def self.code_for(error)
+    CODES.fetch(error.class) do
+      case error
+      when MarketDataError then "market_data_error"
+      when NotificationError then "notification_error"
+      else raise ArgumentError, "Unsupported operational error"
+      end
+    end
+  end
+
   MARKET_REASONS = {
     MarketDataTransportError => MarketDataTransportError::SAFE_MESSAGE,
     MarketDataTimeoutError => MarketDataTimeoutError::SAFE_MESSAGE,
