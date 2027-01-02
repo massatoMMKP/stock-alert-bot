@@ -17,3 +17,5 @@ The user approved a supplemental Ripper-based offline spec for literal imports a
 RuboCop 1.93.0's default ClassLength, ModuleLength, MethodLength, and CyclomaticComplexity checks found 14 offenses in 13 production files. `StockConfig` was the only class over the default class limit, at 125 lines against 100. The initial CI policy enables only class and module length at 130 lines; method and complexity metrics remain informational until evaluated separately.
 
 Read-only GitHub API queries returned `Branch not protected` for main and an empty repository ruleset list. This does not establish organization-level policies. The workflow alone does not enforce required checks; a separately authorized protection change is needed.
+
+After the user authorized protection and requested separate checks, GitHub Actions reported Tests, Architecture, RuboCop and Dependency audit passing on PR #14. Branch protection was configured to require all four checks with an up-to-date branch, including for administrators; the API confirmed the settings.

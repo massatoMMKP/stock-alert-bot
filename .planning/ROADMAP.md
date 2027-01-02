@@ -120,6 +120,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7.
 | 2. Target Semantics and Input Validation | 3/3 | Complete   | 2026-12-20 |
 | 3. Stable Integration Errors and Transport Policy | 3/3 | Complete   | 2026-12-28 |
 | 4. Multi-Stock Orchestration | 3/3 | Complete   | 2026-12-28 |
-| 5. Operational Contract and Repository Foundations | 3/3 | Local verification complete; GitHub checks pending | - |
+| 5. Operational Contract and Repository Foundations | 3/3 | CI passed; PR review pending | - |
 | 6. Durable Alert Idempotency | 0/TBD | Not started | - |
 | 7. Quota-Aware Periodic Operation | 0/TBD | Not started | - |

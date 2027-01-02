@@ -11,6 +11,6 @@ Pinned the existing Ruby 3.4.1, added an ignore policy, ArchSpec, Bundler Audit 
 - `bundle exec rspec`: 198 examples, 0 failures.
 - `bundle exec bundle-audit check --update`: advisory database commit `7da3a4d37cfab5390bf008d92e29b4be1644f5ad`, no vulnerabilities found.
 - Psych parsed `.github/workflows/ci.yml`; `git diff --check` passed. Actual GitHub Actions execution must be verified on the PR.
-- GitHub branch-protection API returned 404 `Branch not protected`; repository rulesets API returned `[]`. Organization-level protection was not verified. Workflow creation alone does not require checks for merging. Changing branch protection requires separate authorization.
+- Initial GitHub branch-protection API returned 404 `Branch not protected`; repository rulesets API returned `[]`. Following explicit user approval, main was protected with required checks Tests, Architecture, RuboCop and Dependency audit, strict up-to-date branch checks, and enforcement for administrators. GitHub Actions passed all four on PR #14. Organization-level rules were not inspected.
 
 Commits: 4fc7d20, 11841ba, 9326ef3.
