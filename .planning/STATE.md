@@ -90,7 +90,7 @@ Decisions are logged in PROJECT.md Key Decisions table. Recent decisions affecti
 | 261228-vvp | Normalize `Net::HTTPBadResponse` in both providers without retry | 2026-12-28 | f7bd658 | [261228-vvp-normalize-net-httpbadresponse-in-both-pr](./quick/261228-vvp-normalize-net-httpbadresponse-in-both-pr/) |
 | 261230-ww1 | Move operational error contract to application and extract monitor report | 2026-12-30 | 171d40f | [261230-ww1-address-pr-10-review-move-normalized-err](./quick/261230-ww1-address-pr-10-review-move-normalized-err/) |
 | 261231-0c3 | Deduplicate safe operational error messages | 2026-12-31 | 166f004 | [261231-0c3-deduplicate-safe-operational-error-messa](./quick/261231-0c3-deduplicate-safe-operational-error-messa/) |
-| 270102-2ks | Improve safe configuration and error locations | 2027-01-02 | a4f531b | [270102-2ks-improve-safe-configuration-and-error-loc](./quick/270102-2ks-improve-safe-configuration-and-error-loc/) |
+| 270102-2ks | Improve safe configuration and error locations | 2027-01-02 | 669fbd6 | [270102-2ks-improve-safe-configuration-and-error-loc](./quick/270102-2ks-improve-safe-configuration-and-error-loc/) |
 
 ## Deferred Items
 

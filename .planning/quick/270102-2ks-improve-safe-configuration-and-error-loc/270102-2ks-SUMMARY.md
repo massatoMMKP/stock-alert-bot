@@ -13,4 +13,4 @@ Addressed two PR #14 review comments: startup errors now distinguish a missing f
 - `bundle exec rubocop lib bin/bot --cache false`: 13 files, no offenses; `bundle exec archspec check`: passed with analysis gaps reported; `git diff --check`: passed.
 - No live API or manual test is required. GitHub CI runs on the fix PR.
 
-Implementation commits: 64ad9c1 and a4f531b.
+Implementation commits on the phase 5 branch: 590d747 and 669fbd6. The initially separate PR #17 was closed after its changes were transferred to PR #14.
