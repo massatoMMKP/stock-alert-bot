@@ -43,6 +43,24 @@ RSpec.describe "bin/bot" do
   end
 
   describe ".run" do
+    it "reports distinct safe startup errors without exposing exception messages" do
+      cases = {
+        StockConfig::MissingFileError => ["configuration_not_found", "Configuration file not found"],
+        StockConfig::InvalidYamlError => ["invalid_yaml", "Configuration YAML is invalid"],
+        StockConfig::NoValidStocksError => ["no_valid_stocks", "No valid stocks configured"]
+      }
+      cases.each do |error_class, (code, message)|
+        loader = double("loader")
+        allow(loader).to receive(:load).and_raise(error_class, "secret-content")
+        config_class = double("configuration class", new: loader)
+        warnings = []
+        status = StockAlertBot.run(stock_config_class: config_class, warning: ->(line) { warnings << line })
+        expect(status).to eq(2)
+        expect(JSON.parse(warnings.fetch(0))).to include("code" => code, "message" => message)
+        expect(warnings.join).not_to include("secret-content")
+      end
+    end
+
     it "returns startup failure for missing credentials without constructing providers" do
       expect(TelegramProvider).not_to receive(:new)
       warnings = []
